@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playlist — Our Little World ♡</title>
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="page-header">
+            <a href="../dashboard.html" class="btn-back">← Kembali ke Dashboard</a>
+            <div class="brand">🎵 Our Playlist</div>
+        </header>
+
+        <section class="page-title-card">
+            <h1>Our Sweet Soundtrack</h1>
+            <p>Putar file audio langsung di halaman ini tanpa buka tab baru ♡</p>
+        </section>
+
+        <section class="form-card">
+            <h2>Tambah Lagu ke Playlist ✨</h2>
+            <form id="addSongForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="songTitle">Judul Lagu</label>
+                        <input type="text" id="songTitle" placeholder="Contoh: Lampu Kuning" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="songArtist">Penyanyi / Artis</label>
+                        <input type="text" id="songArtist" placeholder="Contoh: Juicy Luicy" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="songUrl">Link Audio Langsung (MP3 / WAV / OGG)</label>
+                        <input type="url" id="songUrl" placeholder="https://contoh.com/lagu.mp3">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="songFile">Atau File Audio Lokal (MP3 / WAV)</label>
+                        <input type="file" id="songFile" accept="audio/*">
+                        <small class="hint">Bisa diputar langsung di kartu lagu.</small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">+ Tambah ke Playlist</button>
+                    <button type="button" id="resetPlaylistBtn" class="btn-secondary">Reset ke Awal</button>
+                </div>
+                <p id="playlistMessage" class="status-msg"></p>
+            </form>
+        </section>
+
+        <section id="playlistGrid" class="playlist-grid"></section>
+
+        <footer class="footer">
+            Made with love and memories ✿
+        </footer>
+    </div>
+
+    <script src="../js/pages.js"></script>
+</body>
+</html>

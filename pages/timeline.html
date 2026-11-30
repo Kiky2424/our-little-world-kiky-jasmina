@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeline — Our Little World ♡</title>
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="page-header">
+            <a href="../dashboard.html" class="btn-back">← Kembali ke Dashboard</a>
+            <div class="brand">🗺️ Timeline</div>
+        </header>
+
+        <section class="page-title-card">
+            <h1>Jejak Tempat Kita</h1>
+            <p>Catatan tempat yang dikunjungi dari awal sampai seterusnya ♡</p>
+        </section>
+
+        <!-- Ringkasan Jumlah & Nama Tempat per Kategori -->
+        <section class="summary-grid" id="categorySummary">
+            <div class="summary-card">
+                <div class="summary-head">
+                    <span class="summary-label">☕ Coffee</span>
+                    <strong class="summary-count" id="countCoffee">0</strong>
+                </div>
+                <p class="summary-places" id="listCoffee">Belum ada tempat</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-head">
+                    <span class="summary-label">🍽️ Restoran / Makan</span>
+                    <strong class="summary-count" id="countResto">0</strong>
+                </div>
+                <p class="summary-places" id="listResto">Belum ada tempat</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-head">
+                    <span class="summary-label">🌿 Wisata</span>
+                    <strong class="summary-count" id="countWisata">0</strong>
+                </div>
+                <p class="summary-places" id="listWisata">Belum ada tempat</p>
+            </div>
+        </section>
+
+        <!-- Form Tambah Tempat -->
+        <section class="form-card">
+            <h2>Catat Tempat Baru ✨</h2>
+            <form id="addTimelineForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="placeName">Nama Tempat</label>
+                        <input type="text" id="placeName" placeholder="Contoh: Kopi Senja / Warung Bu Sri" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="placeDate">Tanggal</label>
+                        <input type="date" id="placeDate" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jenis Tempat</label>
+                        <div class="category-picker" id="categoryPicker">
+                            <button type="button" class="cat-btn active" data-category="coffee">☕ Coffee</button>
+                            <button type="button" class="cat-btn" data-category="resto">🍽️ Restoran / Makan</button>
+                            <button type="button" class="cat-btn" data-category="wisata">🌿 Wisata</button>
+                        </div>
+                        <input type="hidden" id="placeCategory" value="coffee">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="placePhoto">Foto Tempat (Opsional, maks. 2 MB)</label>
+                        <input type="file" id="placePhoto" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Tambahkan ke Timeline</button>
+                </div>
+                <p id="timelineMsg" class="status-msg"></p>
+            </form>
+        </section>
+
+        <!-- Daftar Kronologis Tempat (Urut Tanggal) -->
+        <section class="timeline-section">
+            <div id="timelineList" class="timeline-list"></div>
+        </section>
+
+        <!-- Modal Perbesar Foto -->
+        <div id="photoModal" class="modal hidden">
+            <div class="modal-content">
+                <button type="button" id="closeModalBtn" class="modal-close">✕</button>
+                <img id="modalImg" src="" alt="">
+                <p id="modalCaption" class="modal-caption"></p>
+                <span id="modalDate" class="modal-date"></span>
+            </div>
+        </div>
+
+        <footer class="footer">
+            Every place holds a piece of our story ✿
+        </footer>
+    </div>
+
+    <script src="../js/pages.js"></script>
+</body>
+</html>
