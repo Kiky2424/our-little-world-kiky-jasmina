@@ -22,7 +22,7 @@ function escapeHtml(text) {
 
 // ==================== GALLERY MODULE ====================
 const SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
-const SUPABASE_ANON_KEY = "icsnxtsacsbdmhkwlqji";
+const SUPABASE_ANON_KEY = "Kiky2424's Project";
 const STORAGE_BUCKET = "gallery";
 const GALLERY_TABLE = "gallery_items";
 
