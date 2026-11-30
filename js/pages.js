@@ -729,7 +729,8 @@ initSettingsPage();
 
 
 // ==================== TIMELINE MODULE ====================
-const TIMELINE_KEY = "ourLittleWorld_timeline_v1";
+const TIMELINE_TABLE = "timeline_items";
+const TIMELINE_BUCKET = "gallery";
 
 const categoryMeta = {
     coffee: {
@@ -746,19 +747,32 @@ const categoryMeta = {
     }
 };
 
-function getTimelineItems() {
-    const raw = localStorage.getItem(TIMELINE_KEY);
-    if (!raw) return [];
-    try {
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-    } catch {
-        return [];
-    }
+let timelineCache = [];
+
+function normalizeTimelineRow(row) {
+    return {
+        id: row.id,
+        place: row.place || "",
+        date: row.event_date || row.date || "",
+        category: row.category || "coffee",
+        photoSrc: row.photo_url || row.photoSrc || ""
+    };
 }
 
-function saveTimelineItems(items) {
-    localStorage.setItem(TIMELINE_KEY, JSON.stringify(items));
+async function fetchTimelineItems() {
+    const client = typeof supabaseClient !== "undefined" ? supabaseClient : db;
+    const { data, error } = await client
+        .from(TIMELINE_TABLE)
+        .select("*")
+        .order("event_date", { ascending: true });
+
+    if (error) {
+        console.error("Gagal memuat timeline:", error);
+        return timelineCache;
+    }
+
+    timelineCache = (data || []).map(normalizeTimelineRow);
+    return timelineCache;
 }
 
 function formatTimelineDate(dateStr) {
@@ -806,8 +820,7 @@ function renderCategorySummary(items) {
 }
 
 function openTimelinePhotoModal(id) {
-    const items = getTimelineItems();
-    const found = items.find((item) => item.id === id);
+    const found = timelineCache.find((item) => String(item.id) === String(id));
     const modal = document.getElementById("photoModal");
     const img = document.getElementById("modalImg");
     const caption = document.getElementById("modalCaption");
@@ -823,26 +836,36 @@ function openTimelinePhotoModal(id) {
     modal.classList.remove("hidden");
 }
 
-function deleteTimelineItem(id) {
-    const next = getTimelineItems().filter((item) => item.id !== id);
-    saveTimelineItems(next);
-    renderTimeline();
+async function deleteTimelineItem(id) {
+    const client = typeof supabaseClient !== "undefined" ? supabaseClient : db;
     const msgEl = document.getElementById("timelineMsg");
+
+    const { error } = await client
+        .from(TIMELINE_TABLE)
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        console.error("Gagal menghapus timeline:", error);
+        if (msgEl) {
+            msgEl.textContent = "Gagal menghapus tempat dari timeline.";
+            msgEl.style.color = "#d65b7b";
+        }
+        return;
+    }
+
+    await renderTimeline();
     if (msgEl) {
         msgEl.textContent = "Tempat dihapus dari timeline.";
         msgEl.style.color = "#9e6e82";
     }
 }
 
-function renderTimeline() {
+async function renderTimeline() {
     const listEl = document.getElementById("timelineList");
     if (!listEl) return;
 
-    // Urut default berdasarkan tanggal (dari awal ke seterusnya)
-    const items = [...getTimelineItems()].sort((a, b) =>
-        String(a.date || "").localeCompare(String(b.date || ""))
-    );
-
+    const items = await fetchTimelineItems();
     renderCategorySummary(items);
 
     if (items.length === 0) {
@@ -861,7 +884,7 @@ function renderTimeline() {
         const photoUrl = item.photoSrc || meta.defaultPhoto;
 
         return `
-            <article class="form-card timeline-item" data-id="${escapeHtml(item.id)}">
+            <article class="form-card timeline-item" data-id="${escapeHtml(String(item.id))}">
                 <div class="timeline-top">
                     <span class="timeline-badge">#${idx + 1} · ${escapeHtml(meta.label)}</span>
                     <span class="timeline-date">${escapeHtml(formatTimelineDate(item.date))}</span>
@@ -875,16 +898,37 @@ function renderTimeline() {
                         src="${photoUrl}"
                         alt="${escapeHtml(item.place)}"
                         loading="lazy"
-                        onclick="openTimelinePhotoModal('${escapeHtml(item.id)}')"
+                        onclick="openTimelinePhotoModal('${escapeHtml(String(item.id))}')"
                     >
                 </div>
 
                 <div class="form-actions">
-                    <button type="button" class="btn-delete" onclick="deleteTimelineItem('${escapeHtml(item.id)}')">Hapus</button>
+                    <button type="button" class="btn-delete" onclick="deleteTimelineItem('${escapeHtml(String(item.id))}')">Hapus</button>
                 </div>
             </article>
         `;
     }).join("");
+}
+
+async function uploadTimelinePhoto(file) {
+    const client = typeof supabaseClient !== "undefined" ? supabaseClient : db;
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const filePath = `timeline/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
+
+    const { error: uploadError } = await client.storage
+        .from(TIMELINE_BUCKET)
+        .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false
+        });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = client.storage
+        .from(TIMELINE_BUCKET)
+        .getPublicUrl(filePath);
+
+    return data?.publicUrl || "";
 }
 
 function initTimelineModule() {
@@ -931,7 +975,7 @@ function initTimelineModule() {
                 return;
             }
 
-            let photoSrc = "";
+            let photoUrl = "";
             if (file) {
                 if (!file.type.startsWith("image/")) {
                     if (msgEl) {
@@ -948,26 +992,38 @@ function initTimelineModule() {
                     return;
                 }
                 try {
-                    photoSrc = await readFileAsDataUrl(file);
-                } catch {
+                    photoUrl = await uploadTimelinePhoto(file);
+                } catch (err) {
+                    console.error("Gagal upload foto timeline:", err);
                     if (msgEl) {
-                        msgEl.textContent = "Gagal memuat foto.";
+                        msgEl.textContent = "Gagal mengupload foto ke Storage.";
                         msgEl.style.color = "#d65b7b";
                     }
                     return;
                 }
             }
 
-            const newItem = {
-                id: "tl_" + Date.now(),
-                place,
-                date,
-                category,
-                photoSrc
-            };
+            const client = typeof supabaseClient !== "undefined" ? supabaseClient : db;
+            const { error: insertError } = await client
+                .from(TIMELINE_TABLE)
+                .insert([{
+                    id: "tl_" + Date.now(),
+                    place,
+                    event_date: date,
+                    category,
+                    photo_url: photoUrl
+                }]);
 
-            saveTimelineItems([...getTimelineItems(), newItem]);
-            renderTimeline();
+            if (insertError) {
+                console.error("Gagal simpan item timeline:", insertError);
+                if (msgEl) {
+                    msgEl.textContent = "Gagal menyimpan data timeline ke database.";
+                    msgEl.style.color = "#d65b7b";
+                }
+                return;
+            }
+
+            await renderTimeline();
 
             form.reset();
             if (categoryInput) categoryInput.value = "coffee";
@@ -990,5 +1046,3 @@ function initTimelineModule() {
 
     renderTimeline();
 }
-
-initTimelineModule();
