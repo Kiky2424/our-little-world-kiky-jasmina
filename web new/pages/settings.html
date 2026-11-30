@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — Our Little World ♡</title>
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="page-header">
+            <a href="../dashboard.html" class="btn-back">← Kembali ke Dashboard</a>
+            <div class="brand">⚙️ Settings</div>
+        </header>
+
+        <section class="page-title-card">
+            <h1>Pengaturan Ruang Kenangan</h1>
+            <p>Sesuaikan nama, tanggal mulai, nuansa pastel, wallpaper, dan cadangan data ♡</p>
+        </section>
+
+        <!-- Profil & Tanggal Bersama -->
+        <section class="form-card">
+            <h2>Profil & Tanggal Bersama ✨</h2>
+            <form id="profileSettingsForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="displayName">Nama</label>
+                        <input type="text" id="displayName" placeholder="Contoh: Kiky & Mina" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="anniversaryDate">Tanggal Mulai Bersama</label>
+                        <input type="date" id="anniversaryDate" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+                </div>
+                <p id="profileMsg" class="status-msg"></p>
+            </form>
+        </section>
+
+        <!-- Nuansa Aksen Pastel -->
+        <section class="form-card">
+            <h2>Nuansa Aksen Pastel 🎨</h2>
+            <p class="desc" style="margin-bottom: 14px;">Pilih nuansa warna pastel untuk aksen judul, tombol, dan bingkai.</p>
+
+            <div class="swatch-grid" id="accentSwatchGrid">
+                <button type="button" class="swatch-card active" data-accent="rose">
+                    <span class="swatch-dot" style="background: #c46d91;"></span>
+                    <span class="swatch-meta">
+                        <strong>Soft Rose</strong>
+                        <small>#c46d91</small>
+                    </span>
+                </button>
+
+                <button type="button" class="swatch-card" data-accent="blush">
+                    <span class="swatch-dot" style="background: #d982a6;"></span>
+                    <span class="swatch-meta">
+                        <strong>Petal Blush</strong>
+                        <small>#d982a6</small>
+                    </span>
+                </button>
+
+                <button type="button" class="swatch-card" data-accent="mauve">
+                    <span class="swatch-dot" style="background: #a85b7c;"></span>
+                    <span class="swatch-meta">
+                        <strong>Berry Mauve</strong>
+                        <small>#a85b7c</small>
+                    </span>
+                </button>
+
+                <button type="button" class="swatch-card" data-accent="peach">
+                    <span class="swatch-dot" style="background: #d68a7a;"></span>
+                    <span class="swatch-meta">
+                        <strong>Warm Peach</strong>
+                        <small>#d68a7a</small>
+                    </span>
+                </button>
+            </div>
+
+            <div class="form-actions" style="margin-top: 14px;">
+                <button type="button" id="saveAccentBtn" class="btn-primary">Simpan Nuansa</button>
+            </div>
+            <p id="accentMsg" class="status-msg"></p>
+        </section>
+
+        <!-- Wallpaper Latar Belakang -->
+        <section class="form-card">
+            <h2>Wallpaper Latar Belakang 🖼️</h2>
+            <p class="desc" style="margin-bottom: 14px;">Unggah foto favoritmu untuk dijadikan wallpaper latar halaman (maksimal 2 MB).</p>
+
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="wallpaperFile">Pilih Foto Wallpaper</label>
+                <input type="file" id="wallpaperFile" accept="image/*">
+            </div>
+
+            <div id="wallpaperPreviewBox" style="display: none; margin-bottom: 14px;">
+                <img id="wallpaperPreviewImg" alt="Pratinjau Wallpaper" style="width: 100%; max-height: 200px; object-fit: cover; border-radius: 14px; border: 2px solid #f8dce7;">
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="applyWallpaperBtn" class="btn-primary">Pasang Wallpaper</button>
+                <button type="button" id="resetWallpaperBtn" class="btn-secondary">Kembalikan Polos</button>
+            </div>
+            <p id="wallpaperMsg" class="status-msg"></p>
+        </section>
+
+        <!-- Cadangan & Reset Data -->
+        <section class="form-card">
+            <h2>Data & Cadangan (localStorage) 💾</h2>
+            <p class="desc" style="margin-bottom: 14px;">Unduh cadangan data dalam format JSON atau bersihkan data tersimpan di browser ini.</p>
+            <div class="form-actions">
+                <button type="button" id="exportDataBtn" class="btn-secondary">Export Backup (.json)</button>
+                <button type="button" id="clearAllDataBtn" class="btn-delete">Hapus Semua Data</button>
+            </div>
+            <p id="dataMsg" class="status-msg"></p>
+        </section>
+
+        <footer class="footer">
+            Made with love and memories ✿
+        </footer>
+    </div>
+
+    <script src="../js/pages.js"></script>
+</body>
+</html>

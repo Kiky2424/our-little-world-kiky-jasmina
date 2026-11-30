@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery — Our Little World ♡</title>
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header Navigasi -->
+        <header class="page-header">
+            <a href="../dashboard.html" class="btn-back">← Kembali ke Dashboard</a>
+            <div class="brand">📸 Our Gallery</div>
+        </header>
+
+        <!-- Judul Halaman -->
+        <section class="page-title-card">
+            <h1>Our Little Polaroids</h1>
+            <p>Kumpulan momen manis, cerita singkat, dan foto favorit yang bisa terus ditambah ♡</p>
+        </section>
+
+        <!-- Form Tambah Foto Baru -->
+        <section class="form-card">
+            <h2>Tambah Kenangan Foto Baru ✨</h2>
+            <form id="addPhotoForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="photoFile">Pilih Foto dari Perangkat</label>
+                        <input type="file" id="photoFile" accept="image/*">
+                        <small class="hint">Atau isi link foto di sebelah kanan jika tidak memilih file.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="photoUrl">Atau Link / URL Foto</label>
+                        <input type="url" id="photoUrl" placeholder="https://contoh.com/foto.jpg">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="photoCaption">Caption / Cerita Singkat</label>
+                        <input type="text" id="photoCaption" placeholder="Contoh: Jajan sore bareng favorit ♡" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="photoDate">Tanggal Momen</label>
+                        <input type="date" id="photoDate" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">+ Simpan ke Gallery</button>
+                    <button type="button" id="resetGalleryBtn" class="btn-secondary">Reset ke Awal</button>
+                </div>
+                <p id="galleryMessage" class="status-msg"></p>
+            </form>
+        </section>
+
+        <!-- Grid Galeri Foto Polaroid -->
+        <section id="galleryGrid" class="polaroid-grid"></section>
+
+        <footer class="footer">
+            Made with love and memories ✿
+        </footer>
+    </div>
+
+    <!-- Modal / Pop-up Lihat Foto Lebih Besar -->
+    <div id="photoModal" class="modal hidden">
+        <div class="modal-content">
+            <button id="closeModalBtn" class="modal-close" aria-label="Tutup">✕</button>
+            <img id="modalImg" src="" alt="Preview Foto">
+            <h3 id="modalCaption"></h3>
+            <p id="modalDate"></p>
+        </div>
+    </div>
+
+    <script src="../js/pages.js"></script>
+</body>
+</html>

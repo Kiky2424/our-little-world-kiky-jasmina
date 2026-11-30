@@ -1,0 +1,181 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #fff1f5;
+    font-family: 'DM Sans', sans-serif;
+    color: #87566b;
+    padding: 25px 20px;
+}
+
+.container {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+/* Topbar */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #c46d91;
+}
+
+.btn-logout {
+    padding: 8px 16px;
+    border: 1px solid #edc6d5;
+    border-radius: 10px;
+    background: #fffafc;
+    color: #c46d91;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-logout:hover {
+    background: #dc91ad;
+    color: white;
+    border-color: #dc91ad;
+}
+
+/* Welcome Card */
+.welcome-card {
+    background: #fffafc;
+    border: 2px solid #f8dce7;
+    border-radius: 25px;
+    padding: 35px 25px;
+    text-align: center;
+    box-shadow: 0 10px 30px #e8b8ca44;
+    margin-bottom: 25px;
+}
+
+.badge {
+    display: inline-block;
+    background: #fff1f5;
+    color: #c46d91;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.welcome-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: #c46d91;
+    margin-bottom: 8px;
+}
+
+.welcome-card .desc {
+    font-size: 14px;
+    color: #9e6e82;
+    margin-bottom: 22px;
+}
+
+.counter-box {
+    display: inline-flex;
+    flex-direction: column;
+    background: #fff5f8;
+    border: 1px solid #edc6d5;
+    padding: 12px 28px;
+    border-radius: 16px;
+}
+
+.counter-box span {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #c46d91;
+}
+
+.counter-box small {
+    font-size: 12px;
+    color: #a6788b;
+}
+
+/* Grid Menu: 3 atas + 2 di tengah */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+}
+
+.menu-card {
+    grid-column: span 2;
+    text-decoration: none;
+    background: #fffafc;
+    border: 2px solid #f8dce7;
+    border-radius: 20px;
+    padding: 24px 20px;
+    color: #87566b;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Kartu ke-4 (Playlist) digeser mulai kolom ke-2 dari 6 kolom agar ketengah */
+.menu-card:nth-child(4) {
+    grid-column: 2 / span 2;
+}
+
+/* Kartu ke-5 (Settings) melanjutkan di sebelahnya */
+.menu-card:nth-child(5) {
+    grid-column: 4 / span 2;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px #e8b8ca55;
+    border-color: #e5b3c7;
+}
+
+.menu-card .icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.menu-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: #c46d91;
+    margin-bottom: 6px;
+}
+
+.menu-card p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #9e6e82;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 12px;
+    color: #b58a9c;
+}
+
+/* Responsif di layar tablet / HP */
+@media (max-width: 680px) {
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .menu-card,
+    .menu-card:nth-child(4),
+    .menu-card:nth-child(5) {
+        grid-column: auto;
+    }
+}

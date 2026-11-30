@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Our Little World ♡</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header & Tombol Logout -->
+        <header class="topbar">
+            <div class="brand">🌷 Our Little World</div>
+            <button id="logoutBtn" class="btn-logout">Logout</button>
+        </header>
+
+        <!-- Kartu Sapaan & Penghitung Hari -->
+        <section class="welcome-card">
+            <p class="badge">✨ Welcome back, <span id="dashboardName">Kiky & Mina</span> ♡</p>
+            <h1>Ruang Kecil Kenangan Kita</h1>
+            <p class="desc">Semua cerita, foto, lagu, dan surat kecil tersimpan rapi di sini.</p>
+            
+            <div class="counter-box">
+                <span id="daysTogether">0</span>
+                <small>Hari Bersama ♡</small>
+            </div>
+        </section>
+
+        <!-- Menu Navigasi ke Folder pages/ -->
+        <section class="menu-grid">
+            <a href="pages/gallery.html" class="menu-card">
+                <div class="icon">📸</div>
+                <h3>Gallery</h3>
+                <p>Kumpulan foto polaroid & momen favorit</p>
+            </a>
+
+            <a href="pages/timeline.html" class="menu-card">
+                <div class="icon">🗓️</div>
+                <h3>Timeline</h3>
+                <p>Jejak langkah & tanggal-tanggal penting</p>
+            </a>
+
+            <a href="pages/letter.html" class="menu-card">
+                <div class="icon">💌</div>
+                <h3>Letters</h3>
+                <p>Catatan kecil dan surat yang bisa dibaca kapan saja</p>
+            </a>
+
+            <a href="pages/playlist.html" class="menu-card">
+                <div class="icon">🎵</div>
+                <h3>Playlist</h3>
+                <p>Lagu-lagu yang selalu mengingatkan tentang kita</p>
+            </a>
+
+            <a href="pages/settings.html" class="menu-card">
+                <div class="icon">⚙️</div>
+                <h3>Settings</h3>
+                <p>Atur profil, tema, atau catatan kecil lainnya</p>
+            </a>
+        </section>
+
+        <footer class="footer">
+            Made with love and memories ✿
+        </footer>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>
+
