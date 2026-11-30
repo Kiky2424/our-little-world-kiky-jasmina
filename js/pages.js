@@ -749,22 +749,36 @@ const categoryMeta = {
 
 let timelineCache = [];
 
+function getSupabaseClient() {
+    if (typeof supabaseClient !== "undefined" && supabaseClient) return supabaseClient;
+    if (typeof db !== "undefined" && db) return db;
+    if (typeof window !== "undefined") {
+        return window.supabaseClient || window.db || window.supabase || null;
+    }
+    return null;
+}
+
 function normalizeTimelineRow(row) {
     return {
         id: row.id,
         place: row.place || "",
         date: row.event_date || row.date || "",
         category: row.category || "coffee",
-        photoSrc: row.photo_url || row.photoSrc || ""
+        photoSrc: row.photo_url || row.photoSrc || row.photo || ""
     };
 }
 
 async function fetchTimelineItems() {
-    const client = typeof supabaseClient !== "undefined" ? supabaseClient : db;
+    const client = getSupabaseClient();
+    if (!client) {
+        console.error("Klien Supabase tidak ditemukan.");
+        return timelineCache;
+    }
+
     const { data, error } = await client
         .from(TIMELINE_TABLE)
         .select("*")
-        .order("event_date", { ascending: true });
+        .order("id", { ascending: true });
 
     if (error) {
         console.error("Gagal memuat timeline:", error);
@@ -837,8 +851,9 @@ function openTimelinePhotoModal(id) {
 }
 
 async function deleteTimelineItem(id) {
-    const client = typeof supabaseClient !== "undefined" ? supabaseClient : db;
+    const client = getSupabaseClient();
     const msgEl = document.getElementById("timelineMsg");
+    if (!client) return;
 
     const { error } = await client
         .from(TIMELINE_TABLE)
@@ -911,7 +926,7 @@ async function renderTimeline() {
 }
 
 async function uploadTimelinePhoto(file) {
-    const client = typeof supabaseClient !== "undefined" ? supabaseClient : db;
+    const client = getSupabaseClient();
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
     const filePath = `timeline/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
 
@@ -958,7 +973,8 @@ function initTimelineModule() {
         });
     });
 
-    if (form) {
+    if (form && !form.dataset.bound) {
+        form.dataset.bound = "true";
         form.addEventListener("submit", async function (e) {
             e.preventDefault();
 
@@ -970,6 +986,15 @@ function initTimelineModule() {
             if (!place || !date) {
                 if (msgEl) {
                     msgEl.textContent = "Nama tempat dan tanggal wajib diisi ya ♡";
+                    msgEl.style.color = "#d65b7b";
+                }
+                return;
+            }
+
+            const client = getSupabaseClient();
+            if (!client) {
+                if (msgEl) {
+                    msgEl.textContent = "Koneksi Supabase belum siap.";
                     msgEl.style.color = "#d65b7b";
                 }
                 return;
@@ -1003,7 +1028,6 @@ function initTimelineModule() {
                 }
             }
 
-            const client = typeof supabaseClient !== "undefined" ? supabaseClient : db;
             const { error: insertError } = await client
                 .from(TIMELINE_TABLE)
                 .insert([{
