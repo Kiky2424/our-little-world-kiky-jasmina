@@ -732,7 +732,7 @@ initSettingsPage();
 const TIMELINE_TABLE = "timeline_items";
 const TIMELINE_BUCKET = "gallery";
 
-const categoryMeta = {
+var categoryMeta = {
     coffee: {
         label: "☕ Coffee",
         defaultPhoto: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80"
@@ -747,7 +747,7 @@ const categoryMeta = {
     }
 };
 
-let timelineCache = [];
+var timelineCache = [];
 
 function getSupabaseClient() {
     if (typeof supabaseClient !== "undefined" && supabaseClient) return supabaseClient;
@@ -778,7 +778,7 @@ async function fetchTimelineItems() {
     const { data, error } = await client
         .from(TIMELINE_TABLE)
         .select("*")
-        .order("id", { ascending: true });
+        .order("event_date", { ascending: true });
 
     if (error) {
         console.error("Gagal memuat timeline:", error);
@@ -1021,7 +1021,7 @@ function initTimelineModule() {
                 } catch (err) {
                     console.error("Gagal upload foto timeline:", err);
                     if (msgEl) {
-                        msgEl.textContent = "Gagal mengupload foto ke Storage.";
+                        msgEl.textContent = "Gagal upload foto: " + (err.message || "cek bucket gallery");
                         msgEl.style.color = "#d65b7b";
                     }
                     return;
@@ -1041,7 +1041,7 @@ function initTimelineModule() {
             if (insertError) {
                 console.error("Gagal simpan item timeline:", insertError);
                 if (msgEl) {
-                    msgEl.textContent = "Gagal menyimpan data timeline ke database.";
+                    msgEl.textContent = "Gagal simpan: " + (insertError.message || "cek kolom tabel");
                     msgEl.style.color = "#d65b7b";
                 }
                 return;
@@ -1069,4 +1069,12 @@ function initTimelineModule() {
     }
 
     renderTimeline();
+}
+
+if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initTimelineModule);
+    } else {
+        initTimelineModule();
+    }
 }
