@@ -771,7 +771,7 @@ function getSupabaseClient() {
 function normalizeTimelineRow(row) {
     return {
         id: row.id,
-        place: row.place || "",
+        place: row.place || row.title || "",
         date: row.event_date || row.date || "",
         category: row.category || "coffee",
         photoSrc: row.photo_url || row.photoSrc || row.photo || ""
@@ -1044,6 +1044,7 @@ function initTimelineModule() {
                 .from(TIMELINE_TABLE)
                 .insert([{
                     id: Date.now(),
+                    title: place,
                     place,
                     event_date: date,
                     category,
