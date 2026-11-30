@@ -22,7 +22,7 @@ function escapeHtml(text) {
 
 // ==================== GALLERY MODULE ====================
 const SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_cUJgk5PSN3YmeRbbV0Mxkw_ZB4_JWn1";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I";
 const STORAGE_BUCKET = "gallery";
 const GALLERY_TABLE = "gallery_items";
 
