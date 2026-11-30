@@ -750,10 +750,20 @@ var categoryMeta = {
 var timelineCache = [];
 
 function getSupabaseClient() {
-    if (typeof supabaseClient !== "undefined" && supabaseClient) return supabaseClient;
-    if (typeof db !== "undefined" && db) return db;
+    if (typeof supabaseClient !== "undefined" && supabaseClient && typeof supabaseClient.from === "function") {
+        return supabaseClient;
+    }
+    if (typeof db !== "undefined" && db && typeof db.from === "function") {
+        return db;
+    }
     if (typeof window !== "undefined") {
-        return window.supabaseClient || window.db || window.supabase || null;
+        const candidate = window.supabaseClient || window.db || window.sb || window.supabaseApp;
+        if (candidate && typeof candidate.from === "function") {
+            return candidate;
+        }
+        if (window.supabase && typeof window.supabase.from === "function") {
+            return window.supabase;
+        }
     }
     return null;
 }
@@ -855,10 +865,12 @@ async function deleteTimelineItem(id) {
     const msgEl = document.getElementById("timelineMsg");
     if (!client) return;
 
+    const numericId = /^\d+$/.test(String(id)) ? Number(id) : id;
+
     const { error } = await client
         .from(TIMELINE_TABLE)
         .delete()
-        .eq("id", id);
+        .eq("id", numericId);
 
     if (error) {
         console.error("Gagal menghapus timeline:", error);
@@ -1031,7 +1043,7 @@ function initTimelineModule() {
             const { error: insertError } = await client
                 .from(TIMELINE_TABLE)
                 .insert([{
-                    id: "tl_" + Date.now(),
+                    id: Date.now(),
                     place,
                     event_date: date,
                     category,
