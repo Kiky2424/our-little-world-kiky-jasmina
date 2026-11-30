@@ -30,29 +30,7 @@ const supabaseClient = window.supabase
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
-const defaultPhotos = [
-    {
-        id: "default-1",
-        src: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
-        caption: "Momen manis pertama kita ♡",
-        date: "2024-05-12",
-        isDefault: true
-    },
-    {
-        id: "default-2",
-        src: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
-        caption: "Jalan sore & ngobrol panjang",
-        date: "2024-06-08",
-        isDefault: true
-    },
-    {
-        id: "default-3",
-        src: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80",
-        caption: "Catatan kecil untuk hari-hari ke depan",
-        date: "2024-07-20",
-        isDefault: true
-    }
-];
+const defaultPhotos = [];
 
 let currentPhotos = [];
 
