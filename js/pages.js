@@ -21,28 +21,40 @@ function escapeHtml(text) {
 }
 
 // ==================== GALLERY MODULE ====================
-const GALLERY_STORAGE_KEY = "ourLittleWorld_gallery_v1";
+const SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
+const SUPABASE_ANON_KEY = "icsnxtsacsbdmhkwlqji";
+const STORAGE_BUCKET = "gallery";
+const GALLERY_TABLE = "gallery_items";
+
+const supabaseClient = window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 const defaultPhotos = [
     {
-        id: "1",
+        id: "default-1",
         src: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
         caption: "Momen manis pertama kita ♡",
-        date: "2024-05-12"
+        date: "2024-05-12",
+        isDefault: true
     },
     {
-        id: "2",
+        id: "default-2",
         src: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
         caption: "Jalan sore & ngobrol panjang",
-        date: "2024-06-08"
+        date: "2024-06-08",
+        isDefault: true
     },
     {
-        id: "3",
+        id: "default-3",
         src: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80",
         caption: "Catatan kecil untuk hari-hari ke depan",
-        date: "2024-07-20"
+        date: "2024-07-20",
+        isDefault: true
     }
 ];
+
+let currentPhotos = [];
 
 const galleryGrid = document.getElementById("galleryGrid");
 const addPhotoForm = document.getElementById("addPhotoForm");
@@ -63,21 +75,13 @@ if (photoDateInput) {
     photoDateInput.value = new Date().toISOString().split("T")[0];
 }
 
-function getPhotos() {
-    const saved = localStorage.getItem(GALLERY_STORAGE_KEY);
-    if (!saved) {
-        localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(defaultPhotos));
-        return [...defaultPhotos];
-    }
-    try {
-        return JSON.parse(saved);
-    } catch {
-        return [...defaultPhotos];
-    }
-}
-
-function savePhotos(photos) {
-    localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(photos));
+function escapeHtml(text = "") {
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 function formatDateIndo(dateStr) {
@@ -100,11 +104,40 @@ function showStatus(msg, color = "#c46d91") {
     galleryMessage.style.color = color;
 }
 
-function renderGallery() {
-    if (!galleryGrid) return;
-    const photos = getPhotos();
+async function fetchPhotos() {
+    if (!supabaseClient) {
+        currentPhotos = [...defaultPhotos];
+        return currentPhotos;
+    }
 
-    if (photos.length === 0) {
+    const { data, error } = await supabaseClient
+        .from(GALLERY_TABLE)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Gagal memuat galeri:", error);
+        showStatus("Gagal memuat foto dari Supabase. Cek nama tabel & RLS.", "#d65b7b");
+        currentPhotos = [...defaultPhotos];
+        return currentPhotos;
+    }
+
+    const dbPhotos = (data || []).map((row) => ({
+        id: String(row.id),
+        src: row.image_url,
+        caption: row.caption || "",
+        date: row.photo_date || "",
+        isDefault: false
+    }));
+
+    currentPhotos = [...dbPhotos, ...defaultPhotos];
+    return currentPhotos;
+}
+
+function renderGallery(photos = currentPhotos) {
+    if (!galleryGrid) return;
+
+    if (!photos || photos.length === 0) {
         galleryGrid.innerHTML = `
             <p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #9e6e82;">
                 Belum ada foto di galeri. Yuk tambahkan foto pertama di atas ♡
@@ -114,24 +147,26 @@ function renderGallery() {
     }
 
     galleryGrid.innerHTML = photos.map((item) => `
-        <article class="polaroid-card" data-id="${item.id}">
+        <article class="polaroid-card" data-id="${escapeHtml(item.id)}">
             <div>
-                <div class="polaroid-photo-wrap" onclick="openPhotoModal('${item.id}')">
-                    <img src="${item.src}" alt="${escapeHtml(item.caption)}" loading="lazy">
+                <div class="polaroid-photo-wrap" onclick="openPhotoModal('${escapeHtml(item.id)}')">
+                    <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.caption)}" loading="lazy">
                 </div>
-                <h3 class="polaroid-caption" onclick="openPhotoModal('${item.id}')">${escapeHtml(item.caption)}</h3>
+                <h3 class="polaroid-caption" onclick="openPhotoModal('${escapeHtml(item.id)}')">${escapeHtml(item.caption)}</h3>
             </div>
             <div class="polaroid-meta">
                 <span class="polaroid-date">${formatDateIndo(item.date)}</span>
-                <button type="button" class="btn-delete" onclick="deletePhoto('${item.id}')">Hapus</button>
+                ${item.isDefault
+                    ? `<span class="polaroid-tag">Bawaan</span>`
+                    : `<button type="button" class="btn-delete" onclick="deletePhoto('${escapeHtml(item.id)}')">Hapus</button>`
+                }
             </div>
         </article>
     `).join("");
 }
 
 function openPhotoModal(id) {
-    const photos = getPhotos();
-    const found = photos.find((p) => p.id === id);
+    const found = currentPhotos.find((p) => String(p.id) === String(id));
     if (!found || !photoModal) return;
 
     modalImg.src = found.src;
@@ -141,11 +176,48 @@ function openPhotoModal(id) {
     photoModal.classList.remove("hidden");
 }
 
-function deletePhoto(id) {
-    const photos = getPhotos().filter((p) => p.id !== id);
-    savePhotos(photos);
+async function deletePhoto(id) {
+    if (!supabaseClient) return;
+
+    const { error } = await supabaseClient
+        .from(GALLERY_TABLE)
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        console.error("Gagal menghapus foto:", error);
+        showStatus("Gagal menghapus foto dari Supabase.", "#d65b7b");
+        return;
+    }
+
+    await fetchPhotos();
     renderGallery();
     showStatus("Foto berhasil dihapus dari galeri.", "#9e6e82");
+}
+
+async function uploadFileToStorage(file) {
+    const fileExt = (file.name.split(".").pop() || "jpg").toLowerCase();
+    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
+    const filePath = `uploads/${fileName}`;
+
+    const { error: uploadError } = await supabaseClient
+        .storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false
+        });
+
+    if (uploadError) {
+        throw uploadError;
+    }
+
+    const { data: publicUrlData } = supabaseClient
+        .storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+    return publicUrlData.publicUrl;
 }
 
 if (addPhotoForm) {
@@ -162,43 +234,53 @@ if (addPhotoForm) {
             return;
         }
 
+        if (!supabaseClient || SUPABASE_ANON_KEY.includes("TEMPEL_ANON_KEY")) {
+            showStatus("Isi dulu SUPABASE_ANON_KEY di file js/pages.js ya.", "#d65b7b");
+            return;
+        }
+
         try {
-            let imageSrc = url;
+            showStatus("Sedang mengupload foto ke Supabase...", "#9e6e82");
+
+            let imageUrl = url;
             if (file) {
-                if (file.size > 2.5 * 1024 * 1024) {
-                    showStatus("Ukuran foto agak besar (>2.5 MB). Pilih foto yang lebih kecil atau pakai link URL ya.", "#d65b7b");
-                    return;
-                }
-                imageSrc = await readFileAsDataUrl(file);
+                imageUrl = await uploadFileToStorage(file);
             }
 
-            const newPhoto = {
-                id: Date.now().toString(),
-                src: imageSrc,
-                caption,
-                date
-            };
+            const { error: insertError } = await supabaseClient
+                .from(GALLERY_TABLE)
+                .insert([
+                    {
+                        image_url: imageUrl,
+                        caption,
+                        photo_date: date
+                    }
+                ]);
 
-            const updated = [newPhoto, ...getPhotos()];
-            savePhotos(updated);
+            if (insertError) {
+                throw insertError;
+            }
+
+            await fetchPhotos();
             renderGallery();
 
             addPhotoForm.reset();
             if (photoDateInput) {
                 photoDateInput.value = new Date().toISOString().split("T")[0];
             }
-            showStatus("Foto baru berhasil ditambahkan ke gallery ♡", "#2b9348");
-        } catch {
-            showStatus("Terjadi kendala saat memuat foto. Coba gunakan foto lain.", "#d65b7b");
+            showStatus("Foto baru berhasil tersimpan & tersinkron ke gallery ♡", "#2b9348");
+        } catch (err) {
+            console.error("Error simpan foto:", err);
+            showStatus("Gagal menyimpan foto. Cek nama bucket, kolom tabel, atau API key.", "#d65b7b");
         }
     });
 }
 
 if (resetGalleryBtn) {
-    resetGalleryBtn.addEventListener("click", function () {
-        savePhotos([...defaultPhotos]);
+    resetGalleryBtn.addEventListener("click", async function () {
+        await fetchPhotos();
         renderGallery();
-        showStatus("Galeri dikembalikan ke foto bawaan awal.", "#9e6e82");
+        showStatus("Tampilan galeri dimuat ulang dari Supabase.", "#9e6e82");
     });
 }
 
@@ -211,7 +293,10 @@ if (closeModalBtn && photoModal) {
     });
 }
 
-renderGallery();
+(async function initGallery() {
+    await fetchPhotos();
+    renderGallery();
+})();
 
 // ==================== PLAYLIST MODULE ====================
 const PLAYLIST_KEY = "ourLittleWorld_playlist_v3";
