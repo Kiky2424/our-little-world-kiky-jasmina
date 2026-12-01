@@ -277,6 +277,7 @@ if (closeModalBtn && photoModal) {
 })();
 
 // ==================== PLAYLIST MODULE ====================
+// ==================== PLAYLIST MODULE ====================
 const MUSIC_TABLE = "music_items";
 const MUSIC_BUCKET = "gallery";
 
@@ -290,16 +291,6 @@ const playlistMessage = document.getElementById("playlistMessage");
 const resetPlaylistBtn = document.getElementById("resetPlaylistBtn");
 
 var musicCache = [];
-
-function getMusicClient() {
-    if (typeof getSupabaseClient === "function") {
-        const c = getSupabaseClient();
-        if (c) return c;
-    }
-    if (window.supabaseClient) return window.supabaseClient;
-    if (window.sb) return window.sb;
-    return null;
-}
 
 function showPlaylistStatus(msg, color = "#c46d91") {
     if (!playlistMessage) return;
@@ -319,7 +310,7 @@ function normalizeMusicRow(row) {
 }
 
 async function fetchMusicItems() {
-    const client = getMusicClient();
+    const client = getSupabaseClient();
     if (!client) {
         console.error("Klien Supabase belum siap untuk modul musik.");
         return musicCache;
