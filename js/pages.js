@@ -279,24 +279,7 @@ if (closeModalBtn && photoModal) {
 // ==================== PLAYLIST MODULE ====================
 const PLAYLIST_KEY = "ourLittleWorld_playlist_v3";
 
-const defaultPlaylist = [
-    {
-        id: "s1",
-        title: "Lampu Kuning",
-        artist: "Juicy Luicy",
-        url: "",
-        audioSrc: "",
-        favorite: true
-    },
-    {
-        id: "s2",
-        title: "Komang",
-        artist: "Raim Laode",
-        url: "",
-        audioSrc: "",
-        favorite: false
-    }
-];
+const defaultPlaylist = [];
 
 const playlistGrid = document.getElementById("playlistGrid");
 const addSongForm = document.getElementById("addSongForm");
