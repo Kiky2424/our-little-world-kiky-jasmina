@@ -277,9 +277,8 @@ if (closeModalBtn && photoModal) {
 })();
 
 // ==================== PLAYLIST MODULE ====================
-const PLAYLIST_KEY = "ourLittleWorld_playlist_v3";
-
-const defaultPlaylist = [];
+const MUSIC_TABLE = "music_items";
+const MUSIC_BUCKET = typeof TIMELINE_BUCKET !== "undefined" ? TIMELINE_BUCKET : "gallery";
 
 const playlistGrid = document.getElementById("playlistGrid");
 const addSongForm = document.getElementById("addSongForm");
@@ -290,22 +289,7 @@ const songFileInput = document.getElementById("songFile");
 const playlistMessage = document.getElementById("playlistMessage");
 const resetPlaylistBtn = document.getElementById("resetPlaylistBtn");
 
-function getPlaylistSongs() {
-    const saved = localStorage.getItem(PLAYLIST_KEY);
-    if (!saved) {
-        localStorage.setItem(PLAYLIST_KEY, JSON.stringify(defaultPlaylist));
-        return [...defaultPlaylist];
-    }
-    try {
-        return JSON.parse(saved);
-    } catch {
-        return [...defaultPlaylist];
-    }
-}
-
-function savePlaylistSongs(songs) {
-    localStorage.setItem(PLAYLIST_KEY, JSON.stringify(songs));
-}
+var musicCache = [];
 
 function showPlaylistStatus(msg, color = "#c46d91") {
     if (!playlistMessage) return;
@@ -313,9 +297,64 @@ function showPlaylistStatus(msg, color = "#c46d91") {
     playlistMessage.style.color = color;
 }
 
+function normalizeMusicRow(row) {
+    return {
+        id: row.id,
+        title: row.title || "",
+        artist: row.artist || "",
+        url: row.url || "",
+        audioUrl: row.audio_url || row.audioSrc || "",
+        favorite: Boolean(row.favorite)
+    };
+}
+
+async function fetchMusicItems() {
+    const client = getSupabaseClient();
+    if (!client) {
+        console.error("Klien Supabase belum siap untuk modul musik.");
+        return musicCache;
+    }
+
+    const { data, error } = await client
+        .from(MUSIC_TABLE)
+        .select("*")
+        .order("id", { ascending: false });
+
+    if (error) {
+        console.error("Gagal memuat daftar musik:", error);
+        showPlaylistStatus("Gagal memuat lagu dari database.", "#d65b7b");
+        return musicCache;
+    }
+
+    musicCache = (data || []).map(normalizeMusicRow);
+    return musicCache;
+}
+
+async function uploadAudioFile(file) {
+    const client = getSupabaseClient();
+    const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const filePath = `music/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "mp3"}`;
+
+    const { error: uploadError } = await client.storage
+        .from(MUSIC_BUCKET)
+        .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false
+        });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = client.storage
+        .from(MUSIC_BUCKET)
+        .getPublicUrl(filePath);
+
+    return data?.publicUrl || "";
+}
+
 function getAudioPlayerHtml(song) {
-    if (song.audioSrc) {
-        return `<audio class="song-audio" controls src="${song.audioSrc}"></audio>`;
+    const src = (song.audioUrl || "").trim();
+    if (src) {
+        return `<audio class="song-audio" controls src="${escapeHtml(src)}"></audio>`;
     }
 
     const rawUrl = (song.url || "").trim();
@@ -326,9 +365,9 @@ function getAudioPlayerHtml(song) {
     return `<div class="song-empty-player">Belum ada file audio lokal atau link audio langsung.</div>`;
 }
 
-function renderPlaylist() {
+async function renderPlaylist() {
     if (!playlistGrid) return;
-    const songs = getPlaylistSongs();
+    const songs = await fetchMusicItems();
 
     if (songs.length === 0) {
         playlistGrid.innerHTML = `
@@ -351,10 +390,10 @@ function renderPlaylist() {
                 </div>
 
                 <div class="song-actions">
-                    <button type="button" class="btn-fav ${song.favorite ? "active" : ""}" onclick="toggleFavoriteSong('${song.id}')">
+                    <button type="button" class="btn-fav ${song.favorite ? "active" : ""}" onclick="toggleFavoriteSong('${escapeHtml(String(song.id))}')">
                         ${song.favorite ? "♥ Favorit" : "♡ Favorit"}
                     </button>
-                    <button type="button" class="btn-delete" onclick="deleteSong('${song.id}')">Hapus</button>
+                    <button type="button" class="btn-delete" onclick="deleteSong('${escapeHtml(String(song.id))}')">Hapus</button>
                 </div>
             </div>
 
@@ -363,18 +402,48 @@ function renderPlaylist() {
     `).join("");
 }
 
-function toggleFavoriteSong(id) {
-    const songs = getPlaylistSongs().map((song) =>
-        song.id === id ? { ...song, favorite: !song.favorite } : song
-    );
-    savePlaylistSongs(songs);
-    renderPlaylist();
+async function toggleFavoriteSong(id) {
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    const current = musicCache.find((song) => String(song.id) === String(id));
+    if (!current) return;
+
+    const numericId = /^\d+$/.test(String(id)) ? Number(id) : id;
+    const nextFav = !current.favorite;
+
+    const { error } = await client
+        .from(MUSIC_TABLE)
+        .update({ favorite: nextFav })
+        .eq("id", numericId);
+
+    if (error) {
+        console.error("Gagal memperbarui favorit lagu:", error);
+        showPlaylistStatus("Gagal mengubah status favorit.", "#d65b7b");
+        return;
+    }
+
+    await renderPlaylist();
 }
 
-function deleteSong(id) {
-    const songs = getPlaylistSongs().filter((song) => song.id !== id);
-    savePlaylistSongs(songs);
-    renderPlaylist();
+async function deleteSong(id) {
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    const numericId = /^\d+$/.test(String(id)) ? Number(id) : id;
+
+    const { error } = await client
+        .from(MUSIC_TABLE)
+        .delete()
+        .eq("id", numericId);
+
+    if (error) {
+        console.error("Gagal menghapus lagu:", error);
+        showPlaylistStatus("Gagal menghapus lagu dari playlist.", "#d65b7b");
+        return;
+    }
+
+    await renderPlaylist();
     showPlaylistStatus("Lagu dihapus dari playlist.", "#9e6e82");
 }
 
@@ -382,9 +451,9 @@ if (addSongForm) {
     addSongForm.addEventListener("submit", async function (e) {
         e.preventDefault();
 
-        const title = songTitleInput.value.trim();
-        const artist = songArtistInput.value.trim();
-        const url = songUrlInput.value.trim();
+        const title = songTitleInput ? songTitleInput.value.trim() : "";
+        const artist = songArtistInput ? songArtistInput.value.trim() : "";
+        const url = songUrlInput ? songUrlInput.value.trim() : "";
         const audioFile = songFileInput && songFileInput.files ? songFileInput.files[0] : null;
 
         if (!title || !artist) {
@@ -392,46 +461,74 @@ if (addSongForm) {
             return;
         }
 
-        let audioDataUrl = "";
+        const client = getSupabaseClient();
+        if (!client) {
+            showPlaylistStatus("Koneksi Supabase belum siap.", "#d65b7b");
+            return;
+        }
+
+        let uploadedAudioUrl = "";
         if (audioFile) {
-            if (audioFile.size > 3 * 1024 * 1024) {
-                showPlaylistStatus("Ukuran file audio terlalu besar (>3 MB) untuk disimpan di browser.", "#d65b7b");
+            if (audioFile.size > 8 * 1024 * 1024) {
+                showPlaylistStatus("Ukuran file audio maksimal 8 MB.", "#d65b7b");
                 return;
             }
             try {
-                audioDataUrl = await readFileAsDataUrl(audioFile);
-            } catch {
-                showPlaylistStatus("Gagal membaca file audio.", "#d65b7b");
+                uploadedAudioUrl = await uploadAudioFile(audioFile);
+            } catch (err) {
+                console.error("Gagal upload file audio:", err);
+                showPlaylistStatus("Gagal upload file audio ke storage.", "#d65b7b");
                 return;
             }
         }
 
-        const newSong = {
-            id: "s_" + Date.now(),
-            title,
-            artist,
-            url,
-            audioSrc: audioDataUrl,
-            favorite: false
-        };
+        const { error: insertError } = await client
+            .from(MUSIC_TABLE)
+            .insert([{
+                id: Date.now(),
+                title,
+                artist,
+                url,
+                audio_url: uploadedAudioUrl,
+                favorite: false
+            }]);
 
-        savePlaylistSongs([newSong, ...getPlaylistSongs()]);
-        renderPlaylist();
+        if (insertError) {
+            console.error("Gagal simpan lagu:", insertError);
+            showPlaylistStatus("Gagal menyimpan lagu ke database.", "#d65b7b");
+            return;
+        }
+
+        await renderPlaylist();
         addSongForm.reset();
         showPlaylistStatus("Lagu berhasil ditambahkan ke playlist ♡", "#2b9348");
     });
 }
 
 if (resetPlaylistBtn) {
-    resetPlaylistBtn.addEventListener("click", function () {
-        savePlaylistSongs([...defaultPlaylist]);
-        renderPlaylist();
-        showPlaylistStatus("Playlist dikembalikan ke daftar lagu awal.", "#9e6e82");
+    resetPlaylistBtn.addEventListener("click", async function () {
+        const client = getSupabaseClient();
+        if (!client) return;
+
+        const { error } = await client
+            .from(MUSIC_TABLE)
+            .delete()
+            .gt("id", 0);
+
+        if (error) {
+            console.error("Gagal mereset playlist:", error);
+            showPlaylistStatus("Gagal mereset playlist.", "#d65b7b");
+            return;
+        }
+
+        await renderPlaylist();
+        showPlaylistStatus("Playlist dikosongkan.", "#9e6e82");
     });
 }
 
-renderPlaylist();
-
+if (playlistGrid || addSongForm) {
+    renderPlaylist();
+}
 // ==================== SETTINGS LOGIC ====================
 const SETTINGS_KEY = "ourLittleWorld_settings_v1";
 
