@@ -278,7 +278,7 @@ if (closeModalBtn && photoModal) {
 
 // ==================== PLAYLIST MODULE ====================
 const MUSIC_TABLE = "music_items";
-const MUSIC_BUCKET = typeof TIMELINE_BUCKET !== "undefined" ? TIMELINE_BUCKET : "gallery";
+const MUSIC_BUCKET = "gallery";
 
 const playlistGrid = document.getElementById("playlistGrid");
 const addSongForm = document.getElementById("addSongForm");
