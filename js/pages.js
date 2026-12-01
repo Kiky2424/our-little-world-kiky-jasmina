@@ -291,6 +291,16 @@ const resetPlaylistBtn = document.getElementById("resetPlaylistBtn");
 
 var musicCache = [];
 
+function getMusicClient() {
+    if (typeof getSupabaseClient === "function") {
+        const c = getSupabaseClient();
+        if (c) return c;
+    }
+    if (window.supabaseClient) return window.supabaseClient;
+    if (window.sb) return window.sb;
+    return null;
+}
+
 function showPlaylistStatus(msg, color = "#c46d91") {
     if (!playlistMessage) return;
     playlistMessage.textContent = msg;
@@ -309,7 +319,7 @@ function normalizeMusicRow(row) {
 }
 
 async function fetchMusicItems() {
-    const client = getSupabaseClient();
+    const client = getMusicClient();
     if (!client) {
         console.error("Klien Supabase belum siap untuk modul musik.");
         return musicCache;
