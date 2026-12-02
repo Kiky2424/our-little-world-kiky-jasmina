@@ -1306,3 +1306,208 @@ if (typeof document !== "undefined") {
         initTimelineModule();
     }
 }
+
+
+
+// ==================== WISHLIST LOGIC ====================
+const WISHLIST_TABLE = "wishlist_items";
+
+const wishlistForm = document.getElementById("wishlistForm");
+const wishTitleInput = document.getElementById("wishTitle");
+const wishCategoryInput = document.getElementById("wishCategory");
+const wishLocationInput = document.getElementById("wishLocation");
+const wishMapsUrlInput = document.getElementById("wishMapsUrl");
+const wishNotesInput = document.getElementById("wishNotes");
+const wishlistGrid = document.getElementById("wishlistGrid");
+const wishlistMessage = document.getElementById("wishlistMessage");
+
+function escapeWishlistText(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function sanitizeMapsUrl(rawUrl) {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) return "";
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.href;
+        }
+        return "";
+    } catch {
+        return "";
+    }
+}
+
+async function fetchWishlistItems() {
+    const client = typeof getSupabaseClient === "function" ? getSupabaseClient() : null;
+    if (!client) {
+        if (wishlistMessage) wishlistMessage.textContent = "Klien Supabase belum siap untuk modul wishlist.";
+        return [];
+    }
+
+    const { data, error } = await client
+        .from(WISHLIST_TABLE)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Gagal memuat wishlist:", error);
+        if (wishlistMessage) wishlistMessage.textContent = "Gagal memuat daftar wishlist.";
+        return [];
+    }
+
+    return data || [];
+}
+
+function renderWishlistItems(items) {
+    if (!wishlistGrid) return;
+
+    if (!items.length) {
+        wishlistGrid.innerHTML = `<p class="empty-state">Belum ada wishlist nih. Yuk tambahkan keinginan pertama kalian ♡</p>`;
+        return;
+    }
+
+    wishlistGrid.innerHTML = items.map((item) => {
+        const safeMapsUrl = sanitizeMapsUrl(item.maps_url);
+        const hasLocation = Boolean(item.location_name && item.location_name.trim());
+        const hasPlaceInfo = hasLocation || Boolean(safeMapsUrl);
+
+        return `
+            <article class="wish-card ${item.is_done ? "is-done" : ""}" data-id="${item.id}">
+                <div class="wish-header">
+                    <span class="wish-category">${escapeWishlistText(item.category || "Jalan-jalan")}</span>
+                    <button type="button" class="btn-delete-wish" data-delete-id="${item.id}">Hapus</button>
+                </div>
+                <h3 class="wish-title" style="${item.is_done ? "text-decoration: line-through; opacity: 0.65;" : ""}">
+                    ${escapeWishlistText(item.title)}
+                </h3>
+                ${hasPlaceInfo ? `
+                    <div class="wish-place">
+                        ${hasLocation ? `<span class="wish-location">📍 ${escapeWishlistText(item.location_name)}</span>` : ""}
+                        ${safeMapsUrl ? `<a href="${escapeWishlistText(safeMapsUrl)}" target="_blank" rel="noopener noreferrer" class="wish-maps-link">Buka di Google Maps ↗</a>` : ""}
+                    </div>
+                ` : ""}
+                ${item.notes ? `<p class="wish-notes">${escapeWishlistText(item.notes)}</p>` : ""}
+                <label class="wish-toggle">
+                    <input type="checkbox" class="wish-checkbox" data-toggle-id="${item.id}" ${item.is_done ? "checked" : ""}>
+                    <span>${item.is_done ? "Sudah tercapai ✓" : "Tandai tercapai"}</span>
+                </label>
+            </article>
+        `;
+    }).join("");
+
+    wishlistGrid.querySelectorAll(".wish-checkbox").forEach((box) => {
+        box.addEventListener("change", async function () {
+            const id = box.dataset.toggleId;
+            await toggleWishlistDone(id, box.checked);
+        });
+    });
+
+    wishlistGrid.querySelectorAll(".btn-delete-wish").forEach((btn) => {
+        btn.addEventListener("click", async function () {
+            const id = btn.dataset.deleteId;
+            await deleteWishlistItem(id);
+        });
+    });
+}
+
+async function loadAndRenderWishlist() {
+    if (!wishlistGrid) return;
+    const items = await fetchWishlistItems();
+    renderWishlistItems(items);
+}
+
+async function toggleWishlistDone(id, isDone) {
+    const client = typeof getSupabaseClient === "function" ? getSupabaseClient() : null;
+    if (!client || !id) return;
+
+    const { error } = await client
+        .from(WISHLIST_TABLE)
+        .update({ is_done: isDone })
+        .eq("id", id);
+
+    if (error) {
+        console.error("Gagal memperbarui status wishlist:", error);
+        if (wishlistMessage) wishlistMessage.textContent = "Gagal memperbarui status wishlist.";
+        return;
+    }
+
+    await loadAndRenderWishlist();
+}
+
+async function deleteWishlistItem(id) {
+    const client = typeof getSupabaseClient === "function" ? getSupabaseClient() : null;
+    if (!client || !id) return;
+
+    const { error } = await client
+        .from(WISHLIST_TABLE)
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        console.error("Gagal menghapus wishlist:", error);
+        if (wishlistMessage) wishlistMessage.textContent = "Gagal menghapus wishlist.";
+        return;
+    }
+
+    if (wishlistMessage) wishlistMessage.textContent = "Item wishlist dihapus.";
+    await loadAndRenderWishlist();
+}
+
+if (wishlistForm) {
+    wishlistForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const client = typeof getSupabaseClient === "function" ? getSupabaseClient() : null;
+        if (!client) {
+            if (wishlistMessage) wishlistMessage.textContent = "Klien Supabase belum siap.";
+            return;
+        }
+
+        const title = wishTitleInput ? wishTitleInput.value.trim() : "";
+        const category = wishCategoryInput ? wishCategoryInput.value.trim() || "Jalan-jalan" : "Jalan-jalan";
+        const locationName = wishLocationInput ? wishLocationInput.value.trim() : "";
+        const rawMapsUrl = wishMapsUrlInput ? wishMapsUrlInput.value.trim() : "";
+        const notes = wishNotesInput ? wishNotesInput.value.trim() : "";
+
+        if (!title) return;
+
+        let mapsUrl = "";
+        if (rawMapsUrl) {
+            mapsUrl = sanitizeMapsUrl(rawMapsUrl);
+            if (!mapsUrl) {
+                if (wishlistMessage) {
+                    wishlistMessage.textContent = "Format link Google Maps harus diawali http:// atau https:// ya.";
+                }
+                return;
+            }
+        }
+
+        const { error } = await client
+            .from(WISHLIST_TABLE)
+            .insert([{
+                title,
+                category,
+                location_name: locationName,
+                maps_url: mapsUrl,
+                notes,
+                is_done: false
+            }]);
+
+        if (error) {
+            console.error("Gagal menambah wishlist:", error);
+            if (wishlistMessage) wishlistMessage.textContent = "Gagal menyimpan wishlist ke database.";
+            return;
+        }
+
+        wishlistForm.reset();
+        if (wishlistMessage) wishlistMessage.textContent = "Wishlist berhasil ditambahkan ♡";
+        await loadAndRenderWishlist();
+    });
+}
+
+loadAndRenderWishlist();
