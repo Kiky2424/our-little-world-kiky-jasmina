@@ -531,6 +531,7 @@ if (playlistGrid || addSongForm) {
     renderPlaylist();
 }
 // ==================== SETTINGS LOGIC ====================
+// ==================== SETTINGS LOGIC ====================
 const SETTINGS_KEY = "ourLittleWorld_settings_v1";
 const SETTINGS_TABLE = "app_settings";
 const SETTINGS_ROW_ID = "default";
@@ -940,7 +941,6 @@ async function initSettingsPage() {
 }
 
 initSettingsPage();
-
 
 
 // ==================== TIMELINE MODULE ====================
