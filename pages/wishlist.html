@@ -1,1 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist — Our Little World ♡</title>
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
 
+    <div class="container">
+        <header class="page-header">
+            <a href="../dashboard.html" class="btn-back">← Kembali ke Dashboard</a>
+            <div class="brand">✨ Our Wishlist</div>
+        </header>
+
+        <section class="page-title-card">
+            <h1>Our Little Wishlist</h1>
+            <p>Impian, rencana jalan-jalan, dan hal kecil yang ingin kita wujudkan bersama ♡</p>
+        </section>
+
+        <section class="form-card">
+            <h2>Tambah Keinginan Baru ✨</h2>
+            <form id="wishlistForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="wishTitle">Keinginan / Rencana</label>
+                        <input type="text" id="wishTitle" placeholder="Contoh: Piknik sore sambil lihat sunset" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wishCategory">Kategori</label>
+                        <select id="wishCategory">
+                            <option value="Jalan-jalan">Jalan-jalan</option>
+                            <option value="Date Idea">Date Idea</option>
+                            <option value="Kuliner">Kuliner</option>
+                            <option value="Barang / Hadiah">Barang / Hadiah</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="wishLocation">Tempat / Lokasi (Opsional)</label>
+                        <input type="text" id="wishLocation" placeholder="Contoh: Taman Balekambang">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wishMapsUrl">Link Google Maps (Opsional)</label>
+                        <input type="url" id="wishMapsUrl" placeholder="https://maps.app.goo.gl/...">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="wishNotes">Catatan Tambahan (Opsional)</label>
+                    <input type="text" id="wishNotes" placeholder="Contoh: Pengen pas libur akhir bulan nanti">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">+ Tambah ke Wishlist</button>
+                </div>
+                <p id="wishlistMessage" class="status-msg"></p>
+            </form>
+        </section>
+
+        <section id="wishlistGrid" class="playlist-grid"></section>
+
+        <footer class="footer">
+            Made with love and memories ✿
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/pages.js"></script>
+</body>
+</html>
