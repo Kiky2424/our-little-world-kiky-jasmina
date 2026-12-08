@@ -1,3 +1,64 @@
+async function syncAppSettingsFromDatabase() {
+    const SETTINGS_KEY = "ourLittleWorld_settings_v1";
+    const SETTINGS_TABLE = "app_settings";
+    const SETTINGS_ROW_ID = "default";
+    const SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I";
+
+    const accentMap = {
+        rose: "#c46d91",
+        blush: "#d982a6",
+        mauve: "#a85b7c",
+        peach: "#d68a7a"
+    };
+
+    let current = {
+        displayName: "Kiky",
+        anniversaryDate: "2024-01-01",
+        accent: "rose",
+        wallpaperData: ""
+    };
+
+    try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) current = { ...current, ...JSON.parse(raw) };
+    } catch {}
+
+    const client = window.supabase && typeof window.supabase.createClient === "function"
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    if (client) {
+        const { data, error } = await client
+            .from(SETTINGS_TABLE)
+            .select("*")
+            .eq("id", SETTINGS_ROW_ID)
+            .maybeSingle();
+
+        if (!error && data) {
+            current = {
+                displayName: data.display_name || current.displayName,
+                anniversaryDate: data.anniversary_date || current.anniversaryDate,
+                accent: accentMap[data.accent] ? data.accent : current.accent,
+                wallpaperData: data.wallpaper_url || ""
+            };
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(current));
+        }
+    }
+
+    const accentHex = accentMap[current.accent] || accentMap.rose;
+    document.documentElement.style.setProperty("--accent-main", accentHex);
+
+    if (current.wallpaperData) {
+        document.body.style.backgroundImage = `linear-gradient(rgba(255, 241, 245, 0.72), rgba(255, 241, 245, 0.72)), url("${current.wallpaperData}")`;
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+        document.body.style.backgroundAttachment = "fixed";
+    }
+
+    return current;
+}
+
 // 1. Cek apakah user sudah login dari index.html
 if (sessionStorage.getItem("isLoggedIn") !== "true") {
     window.location.href = "index.html";
