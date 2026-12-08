@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
 * {
     margin: 0;
@@ -12,123 +12,18 @@ body {
     justify-content: center;
     align-items: center;
     padding: 20px;
-    background: linear-gradient(135deg, #fff1f5 0%, #ffe3ee 50%, #fff5f8 100%);
-    background-size: 220% 220%;
-    animation: bgShift 12s ease infinite;
+    background: #eef0f4;
     font-family: 'DM Sans', sans-serif;
-    color: #87566b;
-    overflow: hidden;
-    position: relative;
+    color: #1f1f24;
 }
 
-@keyframes bgShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-/* ==================== BACKGROUND DECOR ==================== */
-.bg-decor {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.pink-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(42px);
-    opacity: 0.6;
-}
-
-.blob-a {
-    width: 300px;
-    height: 300px;
-    background: #f8c6d8;
-    top: -80px;
-    left: -60px;
-    animation: driftA 11s ease-in-out infinite alternate;
-}
-
-.blob-b {
-    width: 260px;
-    height: 260px;
-    background: #ffd6e6;
-    bottom: -70px;
-    right: -50px;
-    animation: driftB 13s ease-in-out infinite alternate;
-}
-
-@keyframes driftA {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(28px, 24px) scale(1.08); }
-}
-
-@keyframes driftB {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(-24px, -22px) scale(1.06); }
-}
-
-.sparkle-layer {
-    position: absolute;
-    inset: 0;
-}
-
-.floating-icon {
-    position: absolute;
-    bottom: -24px;
-    color: rgba(196, 109, 145, 0.36);
-    user-select: none;
-    animation: floatUp linear infinite;
-}
-
-@keyframes floatUp {
-    0% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 0;
-    }
-    15% {
-        opacity: 0.85;
-    }
-    85% {
-        opacity: 0.75;
-    }
-    100% {
-        transform: translateY(-108vh) rotate(20deg);
-        opacity: 0;
-    }
-}
-
-/* ==================== LOGIN CARD SPLIT LAYOUT ==================== */
-.login-card {
+.login-shell {
     width: 100%;
-    max-width: 740px;
-    background: rgba(255, 250, 252, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 2px solid #f8dce7;
-    border-radius: 26px;
-    box-shadow: 0 14px 36px rgba(232, 184, 202, 0.45);
-    overflow: hidden;
-    position: relative;
-    z-index: 1;
-    animation: cardEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    max-width: 780px;
 }
 
-@keyframes cardEnter {
-    0% {
-        opacity: 0;
-        transform: translateY(24px) scale(0.96);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-.login-card.shake {
-    animation: gentleShake 0.42s ease;
+.login-shell.shake {
+    animation: gentleShake 0.4s ease;
 }
 
 @keyframes gentleShake {
@@ -138,108 +33,128 @@ body {
     75% { transform: translateX(-4px); }
 }
 
-.login-grid {
+.split-card {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    min-height: 430px;
+    grid-template-columns: 1fr 1.05fr;
+    overflow: hidden;
+    min-height: 450px;
 }
 
-/* ==================== REACTIVE CHARACTER STAGE ==================== */
-.stage-panel {
-    --look-x: 0px;
-    --look-y: 0px;
-    background: linear-gradient(160deg, #ffe6f0 0%, #ffd4e5 100%);
-    padding: 22px 18px;
+/* ==================== LEFT CHARACTER STAGE ==================== */
+.character-stage {
+    --pupil-x: 0px;
+    --pupil-y: 0px;
+    --head-tilt: 0deg;
+    background: #f5f6f8;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    position: relative;
+    justify-content: center;
+    padding: 24px;
 }
 
-.stage-badge {
-    font-size: 13px;
-    font-weight: 600;
-    color: #9e5674;
-    background: rgba(255, 255, 255, 0.72);
-    padding: 5px 12px;
-    border-radius: 999px;
-    transition: all 0.25s ease;
-}
-
-.stage-svg {
+.characters-svg {
     width: 100%;
-    max-width: 230px;
+    max-width: 260px;
     height: auto;
     overflow: visible;
 }
 
-.char-tall,
-.char-chubby,
-.char-right,
-.char-mini {
-    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+.char-purple,
+.char-orange,
+.char-yellow,
+.char-dark {
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.pupils-tall,
-.pupils-chubby,
-.pupils-right,
-.pupils-mini {
-    transform: translate(var(--look-x), var(--look-y));
+.char-purple {
+    transform-origin: 116px 140px;
+    transform: rotate(var(--head-tilt));
+}
+
+.char-orange {
+    transform-origin: 98px 180px;
+    transform: rotate(calc(var(--head-tilt) * 0.8));
+}
+
+.char-yellow {
+    transform-origin: 178px 160px;
+    transform: rotate(calc(var(--head-tilt) * 0.9));
+}
+
+.char-dark {
+    transform-origin: 137px 190px;
+    transform: rotate(var(--head-tilt));
+}
+
+.eyes-purple,
+.eyes-orange,
+.eyes-yellow,
+.eyes-dark {
+    transform: translate(var(--pupil-x), var(--pupil-y));
     transition: transform 0.14s ease-out;
 }
 
-/* Saat ngetik username: sedikit condong & melirik */
-.stage-panel.mode-typing .char-tall {
-    transform: translate(2px, -3px) rotate(1.5deg);
-}
-.stage-panel.mode-typing .char-chubby {
-    transform: translate(2px, -2px);
+/* Saat ngetik password: sedikit menunduk/menjauh */
+.character-stage.state-password .char-purple {
+    transform: translate(-3px, 8px) rotate(-6deg);
 }
 
-/* Saat isi password: menunduk/memalingkan wajah sopan */
-.stage-panel.mode-password .char-tall {
-    transform: translate(-3px, 9px) rotate(-4deg);
-}
-.stage-panel.mode-password .char-chubby {
-    transform: translate(-2px, 7px) rotate(-3deg);
-}
-.stage-panel.mode-password .char-right {
-    transform: translate(2px, 6px) rotate(3deg);
+.character-stage.state-password .char-orange {
+    transform: translate(-2px, 6px) rotate(-4deg);
 }
 
-/* Saat password dibuka: melongok ke kanan untuk mengintip */
-.stage-panel.mode-peeking .char-tall {
-    transform: translate(6px, -2px) rotate(3deg);
-}
-.stage-panel.mode-peeking .char-chubby {
-    transform: translate(5px, -1px);
-}
-.stage-panel.mode-peeking .char-right {
-    transform: translate(4px, -3px) rotate(2deg);
-}
-.stage-panel.mode-peeking .char-mini {
-    transform: translate(5px, -4px) scale(1.06);
+.character-stage.state-password .char-yellow {
+    transform: translate(3px, 5px) rotate(4deg);
 }
 
-/* ==================== FORM PANEL ==================== */
-.form-panel {
-    padding: 32px 28px;
+/* Saat tombol lihat password ditekan: menoleh/melongok ke kanan untuk mengintip */
+.character-stage.state-peeking .char-purple {
+    transform: translate(6px, -2px) rotate(5deg);
+}
+
+.character-stage.state-peeking .char-orange {
+    transform: translate(5px, -1px) rotate(4deg);
+}
+
+.character-stage.state-peeking .char-yellow {
+    transform: translate(4px, -2px) rotate(3deg);
+}
+
+.character-stage.state-peeking .char-dark {
+    transform: translate(6px, -3px) scale(1.06);
+}
+
+/* ==================== RIGHT FORM PANEL ==================== */
+.form-side {
+    padding: 36px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     text-align: center;
-    background: #fffafc;
+}
+
+.brand-mark {
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 10px;
+    color: #18181c;
 }
 
 h1 {
     font-family: 'Playfair Display', serif;
-    font-size: 28px;
-    color: #c46d91;
-    margin-bottom: 6px;
+    font-size: 27px;
+    font-weight: 700;
+    color: #18181c;
+    margin-bottom: 4px;
 }
 
 .subtitle {
     font-size: 13px;
-    color: #9c6a80;
-    margin-bottom: 20px;
+    color: #6b7280;
+    margin-bottom: 24px;
 }
 
 form {
@@ -248,124 +163,107 @@ form {
 
 label {
     display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1f1f24;
     margin: 12px 0 6px;
-    font-size: 14px;
-    font-weight: 500;
 }
 
 input {
     width: 100%;
-    padding: 12px 13px;
-    border: 1px solid #edc6d5;
-    border-radius: 12px;
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
     outline: none;
-    background: #fff5f8;
-    color: #87566b;
+    background: #ffffff;
+    color: #1f1f24;
     font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    font-size: 13.5px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input:focus {
-    border-color: #d98bab;
-    background: #ffffff;
-    box-shadow: 0 0 0 4px rgba(220, 145, 173, 0.16);
+    border-color: #18181c;
+    box-shadow: 0 0 0 3px rgba(24, 24, 28, 0.08);
 }
 
-.password-field {
+.password-wrap {
     position: relative;
     display: flex;
     align-items: center;
 }
 
-.password-field input {
-    padding-right: 44px;
+.password-wrap input {
+    padding-right: 40px;
 }
 
-.peek-btn {
+.toggle-eye {
     position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: auto;
-    margin-top: 0;
-    padding: 4px 6px;
+    right: 8px;
     background: transparent;
     border: none;
-    border-radius: 8px;
-    font-size: 15px;
-    line-height: 1;
-    color: #a97389;
+    padding: 4px 6px;
+    font-size: 14px;
     cursor: pointer;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    color: #4b5563;
+    border-radius: 6px;
 }
 
-.peek-btn:hover {
-    background: rgba(220, 145, 173, 0.14);
-    transform: translateY(-50%) scale(1.08);
+.toggle-eye:hover {
+    background: #f3f4f6;
 }
 
-.submit-btn {
+.login-btn {
     width: 100%;
-    margin-top: 22px;
-    padding: 13px;
+    margin-top: 20px;
+    padding: 11.5px;
     border: none;
-    border-radius: 12px;
-    background: linear-gradient(120deg, #dc91ad, #e7a3bd, #dc91ad);
-    background-size: 200% auto;
-    color: white;
+    border-radius: 8px;
+    background: #141418;
+    color: #ffffff;
     font-family: 'DM Sans', sans-serif;
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(220, 145, 173, 0.42);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.45s ease;
+    transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-.submit-btn:hover {
-    background-position: right center;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(201, 120, 152, 0.48);
+.login-btn:hover {
+    background: #27272e;
 }
 
-.submit-btn:active {
-    transform: translateY(0) scale(0.98);
+.login-btn:active {
+    transform: scale(0.99);
 }
 
 #loginMessage {
-    margin-top: 14px;
-    min-height: 20px;
+    margin-top: 12px;
+    min-height: 18px;
+    font-size: 12.5px;
     text-align: center;
-    font-size: 13px;
-    font-weight: 500;
 }
 
 .footer {
-    margin-top: 20px;
+    margin-top: 18px;
     font-size: 12px;
-    color: #b58a9c;
+    color: #9ca3af;
 }
 
-@media (max-width: 660px) {
-    .login-card {
-        max-width: 410px;
-    }
-
-    .login-grid {
+@media (max-width: 680px) {
+    .split-card {
         grid-template-columns: 1fr;
         min-height: auto;
     }
 
-    .stage-panel {
-        padding: 16px;
-        gap: 8px;
+    .character-stage {
+        padding: 18px;
     }
 
-    .stage-svg {
-        max-width: 175px;
+    .characters-svg {
+        max-width: 190px;
     }
 
-    .form-panel {
-        padding: 24px 20px;
+    .form-side {
+        padding: 26px 22px;
     }
 }
