@@ -1,9 +1,22 @@
+async function waitForSupabaseClient(timeoutMs = 2500) {
+    const SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I";
+
+    const start = Date.now();
+    while ((!window.supabase || typeof window.supabase.createClient !== "function") && Date.now() - start < timeoutMs) {
+        await new Promise((r) => setTimeout(r, 50));
+    }
+
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+        return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+    return null;
+}
+
 async function syncAppSettingsFromDatabase() {
     const SETTINGS_KEY = "ourLittleWorld_settings_v1";
     const SETTINGS_TABLE = "app_settings";
     const SETTINGS_ROW_ID = "default";
-    const SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I";
 
     const accentMap = {
         rose: "#c46d91",
@@ -24,10 +37,7 @@ async function syncAppSettingsFromDatabase() {
         if (raw) current = { ...current, ...JSON.parse(raw) };
     } catch {}
 
-    const client = window.supabase && typeof window.supabase.createClient === "function"
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
-
+    const client = await waitForSupabaseClient();
     if (client) {
         try {
             const { data, error } = await client
@@ -70,7 +80,7 @@ if (logoutBtn) {
 }
 
 // 3. Sinkronisasi Nama, Tanggal/Hari, Aksen Warna, dan Wallpaper dari Settings & Database
-(async function syncSettingsToDashboard() {
+(function setupDashboardSync() {
     const SETTINGS_KEY = "ourLittleWorld_settings_v1";
     const defaultSettings = {
         displayName: "Kiky & Mina",
@@ -148,19 +158,27 @@ if (logoutBtn) {
         }
     }
 
-    // 1) Tampilkan cache lokal lebih dulu agar tidak berkedip
-    let localSettings = { ...defaultSettings };
-    try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (raw) {
-            localSettings = { ...defaultSettings, ...JSON.parse(raw) };
-        }
-    } catch {}
-    renderDashboardSettings(localSettings);
+    async function runSync() {
+        let localSettings = { ...defaultSettings };
+        try {
+            const raw = localStorage.getItem(SETTINGS_KEY);
+            if (raw) {
+                localSettings = { ...defaultSettings, ...JSON.parse(raw) };
+            }
+        } catch {}
+        renderDashboardSettings(localSettings);
 
-    // 2) Tarik data terbaru dari Supabase lalu perbarui tampilan di HP/perangkat ini
-    const remoteSettings = await syncAppSettingsFromDatabase();
-    if (remoteSettings) {
-        renderDashboardSettings({ ...defaultSettings, ...remoteSettings });
+        const remoteSettings = await syncAppSettingsFromDatabase();
+        if (remoteSettings) {
+            renderDashboardSettings({ ...defaultSettings, ...remoteSettings });
+        }
     }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", runSync);
+    } else {
+        runSync();
+    }
+
+    window.addEventListener("pageshow", runSync);
 })();
