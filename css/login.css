@@ -12,258 +12,380 @@ body {
     justify-content: center;
     align-items: center;
     padding: 20px;
-    background: #eef0f4;
+    background:
+        radial-gradient(circle at 15% 20%, #ffd6e7 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, #ffc7df 0%, transparent 48%),
+        linear-gradient(145deg, #fff3f7 0%, #ffe4ef 55%, #fff7fa 100%);
     font-family: 'DM Sans', sans-serif;
-    color: #1f1f24;
+    color: #7c4960;
+    overflow: hidden;
+    position: relative;
 }
 
-.login-shell {
+/* ==================== GELEMBUNG KACA LATAR ==================== */
+.glass-bubbles-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.glass-bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 30% 28%,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(255, 224, 237, 0.36) 45%,
+        rgba(242, 166, 198, 0.22) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow:
+        inset 0 4px 12px rgba(255, 255, 255, 0.85),
+        inset 0 -6px 14px rgba(224, 138, 175, 0.25),
+        0 10px 24px rgba(219, 140, 174, 0.16);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.b1 {
+    width: 140px;
+    height: 140px;
+    top: 8%;
+    left: 10%;
+    animation: bubbleFloatA 9s ease-in-out infinite;
+}
+
+.b2 {
+    width: 90px;
+    height: 90px;
+    top: 18%;
+    right: 14%;
+    animation: bubbleFloatB 7.5s ease-in-out infinite;
+}
+
+.b3 {
+    width: 170px;
+    height: 170px;
+    bottom: 8%;
+    left: 14%;
+    animation: bubbleFloatB 11s ease-in-out infinite;
+}
+
+.b4 {
+    width: 110px;
+    height: 110px;
+    bottom: 14%;
+    right: 12%;
+    animation: bubbleFloatA 8.5s ease-in-out infinite;
+}
+
+.b5 {
+    width: 64px;
+    height: 64px;
+    top: 52%;
+    left: 6%;
+    animation: bubbleFloatA 6.8s ease-in-out infinite;
+}
+
+.b6 {
+    width: 78px;
+    height: 78px;
+    top: 46%;
+    right: 7%;
+    animation: bubbleFloatB 8s ease-in-out infinite;
+}
+
+@keyframes bubbleFloatA {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(12px, -16px) scale(1.04); }
+}
+
+@keyframes bubbleFloatB {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-14px, -12px) scale(1.05); }
+}
+
+/* ==================== KARTU GELEMBUNG KACA ==================== */
+.bubble-login-card {
     width: 100%;
-    max-width: 780px;
+    max-width: 405px;
+    padding: 28px 28px 26px;
+    text-align: center;
+    border-radius: 32px;
+    background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 242, 248, 0.58) 100%
+    );
+    backdrop-filter: blur(20px) saturate(145%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -8px 18px rgba(232, 162, 193, 0.2),
+        0 20px 45px rgba(204, 126, 161, 0.24);
+    position: relative;
+    z-index: 1;
+    animation: cardPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.login-shell.shake {
-    animation: gentleShake 0.4s ease;
+@keyframes cardPop {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
-@keyframes gentleShake {
+.bubble-login-card.shake {
+    animation: cardShake 0.4s ease;
+}
+
+@keyframes cardShake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-7px); }
     50% { transform: translateX(7px); }
     75% { transform: translateX(-4px); }
 }
 
-.split-card {
-    background: #ffffff;
-    border-radius: 18px;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
-    display: grid;
-    grid-template-columns: 1fr 1.05fr;
+/* ==================== KELINCI STATIS DALAM BINGKAI GELEMBUNG ==================== */
+.bunny-bubble-frame {
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 12px;
+    border-radius: 30px;
+    padding: 4px;
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.92),
+        rgba(255, 219, 234, 0.65)
+    );
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+        inset 0 2px 6px rgba(255, 255, 255, 0.9),
+        0 10px 22px rgba(214, 134, 170, 0.22);
     overflow: hidden;
-    min-height: 450px;
 }
 
-/* ==================== LEFT CHARACTER STAGE ==================== */
-.character-stage {
-    --pupil-x: 0px;
-    --pupil-y: 0px;
-    --head-tilt: 0deg;
-    background: #f5f6f8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-}
-
-.characters-svg {
+.bunny-static-img {
     width: 100%;
-    max-width: 260px;
-    height: auto;
-    overflow: visible;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 25px;
+    display: block;
 }
 
-.char-purple,
-.char-orange,
-.char-yellow,
-.char-dark {
-    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.char-purple {
-    transform-origin: 116px 140px;
-    transform: rotate(var(--head-tilt));
-}
-
-.char-orange {
-    transform-origin: 98px 180px;
-    transform: rotate(calc(var(--head-tilt) * 0.8));
-}
-
-.char-yellow {
-    transform-origin: 178px 160px;
-    transform: rotate(calc(var(--head-tilt) * 0.9));
-}
-
-.char-dark {
-    transform-origin: 137px 190px;
-    transform: rotate(var(--head-tilt));
-}
-
-.eyes-purple,
-.eyes-orange,
-.eyes-yellow,
-.eyes-dark {
-    transform: translate(var(--pupil-x), var(--pupil-y));
-    transition: transform 0.14s ease-out;
-}
-
-/* Saat ngetik password: sedikit menunduk/menjauh */
-.character-stage.state-password .char-purple {
-    transform: translate(-3px, 8px) rotate(-6deg);
-}
-
-.character-stage.state-password .char-orange {
-    transform: translate(-2px, 6px) rotate(-4deg);
-}
-
-.character-stage.state-password .char-yellow {
-    transform: translate(3px, 5px) rotate(4deg);
-}
-
-/* Saat tombol lihat password ditekan: menoleh/melongok ke kanan untuk mengintip */
-.character-stage.state-peeking .char-purple {
-    transform: translate(6px, -2px) rotate(5deg);
-}
-
-.character-stage.state-peeking .char-orange {
-    transform: translate(5px, -1px) rotate(4deg);
-}
-
-.character-stage.state-peeking .char-yellow {
-    transform: translate(4px, -2px) rotate(3deg);
-}
-
-.character-stage.state-peeking .char-dark {
-    transform: translate(6px, -3px) scale(1.06);
-}
-
-/* ==================== RIGHT FORM PANEL ==================== */
-.form-side {
-    padding: 36px 34px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    text-align: center;
-}
-
-.brand-mark {
-    font-size: 22px;
-    line-height: 1;
-    margin-bottom: 10px;
-    color: #18181c;
+/* ==================== TIPOGRAFI ==================== */
+.pill-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #b85c84;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
 }
 
 h1 {
     font-family: 'Playfair Display', serif;
-    font-size: 27px;
-    font-weight: 700;
-    color: #18181c;
-    margin-bottom: 4px;
+    font-size: 29px;
+    color: #bd5e86;
+    margin-bottom: 5px;
 }
 
 .subtitle {
     font-size: 13px;
-    color: #6b7280;
-    margin-bottom: 24px;
+    color: #966078;
+    margin-bottom: 20px;
 }
 
+/* ==================== FORM & INPUT KACA ==================== */
 form {
     text-align: left;
 }
 
 label {
     display: block;
-    font-size: 12.5px;
+    margin: 12px 0 6px 2px;
+    font-size: 13.5px;
     font-weight: 600;
-    color: #1f1f24;
-    margin: 12px 0 6px;
+    color: #7c4960;
+}
+
+.glass-input-wrap {
+    position: relative;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.8),
+        0 4px 14px rgba(219, 145, 177, 0.12);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.glass-input-wrap:focus-within {
+    transform: scale(1.015);
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(232, 146, 184, 0.9);
+    box-shadow:
+        inset 0 2px 6px rgba(255, 255, 255, 0.95),
+        0 0 0 4px rgba(235, 148, 186, 0.2);
 }
 
 input {
     width: 100%;
-    padding: 11px 13px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
+    padding: 12.5px 15px;
+    border: none;
+    border-radius: 18px;
     outline: none;
-    background: #ffffff;
-    color: #1f1f24;
+    background: transparent;
+    color: #7c4960;
     font-family: 'DM Sans', sans-serif;
-    font-size: 13.5px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    font-size: 14px;
 }
 
-input:focus {
-    border-color: #18181c;
-    box-shadow: 0 0 0 3px rgba(24, 24, 28, 0.08);
+.password-field input {
+    padding-right: 48px;
 }
 
-.password-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.password-wrap input {
-    padding-right: 40px;
-}
-
-.toggle-eye {
+/* ==================== TOMBOL GELEMBUNG GAYA IPHONE ==================== */
+.bubble-peek-btn {
     position: absolute;
     right: 8px;
-    background: transparent;
-    border: none;
-    padding: 4px 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.9),
+        rgba(252, 212, 228, 0.65)
+    );
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.95),
+        0 4px 10px rgba(216, 134, 170, 0.2);
     font-size: 14px;
+    line-height: 1;
     cursor: pointer;
-    color: #4b5563;
-    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
 }
 
-.toggle-eye:hover {
-    background: #f3f4f6;
+.bubble-peek-btn:hover {
+    transform: translateY(-50%) scale(1.12);
+    box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 1),
+        0 6px 14px rgba(216, 134, 170, 0.3);
 }
 
-.login-btn {
+.bubble-peek-btn:active {
+    transform: translateY(-50%) scale(0.92);
+}
+
+.iphone-bubble-btn {
+    position: relative;
     width: 100%;
-    margin-top: 20px;
-    padding: 11.5px;
-    border: none;
-    border-radius: 8px;
-    background: #141418;
+    margin-top: 22px;
+    padding: 13.5px 20px;
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    border-radius: 999px;
+    background: linear-gradient(
+        165deg,
+        rgba(247, 178, 206, 0.95) 0%,
+        rgba(225, 128, 170, 0.95) 100%
+    );
     color: #ffffff;
     font-family: 'DM Sans', sans-serif;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 600;
+    letter-spacing: 0.2px;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.15s ease;
+    overflow: hidden;
+    box-shadow:
+        inset 0 3px 6px rgba(255, 255, 255, 0.72),
+        inset 0 -5px 10px rgba(176, 78, 121, 0.28),
+        0 10px 24px rgba(214, 118, 160, 0.36);
+    transition:
+        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
 }
 
-.login-btn:hover {
-    background: #27272e;
+.btn-gloss {
+    position: absolute;
+    top: 3px;
+    left: 10%;
+    right: 10%;
+    height: 46%;
+    border-radius: 999px;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(255, 255, 255, 0.08) 100%
+    );
+    pointer-events: none;
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
 }
 
-.login-btn:active {
-    transform: scale(0.99);
+.btn-label {
+    position: relative;
+    z-index: 1;
+}
+
+.iphone-bubble-btn:hover {
+    transform: translateY(-2px) scale(1.025);
+    filter: brightness(1.03);
+    box-shadow:
+        inset 0 4px 8px rgba(255, 255, 255, 0.85),
+        inset 0 -5px 10px rgba(176, 78, 121, 0.26),
+        0 14px 28px rgba(214, 118, 160, 0.44);
+}
+
+.iphone-bubble-btn:hover .btn-gloss {
+    transform: scaleX(1.04) translateY(1px);
+    opacity: 0.95;
+}
+
+.iphone-bubble-btn:active {
+    transform: translateY(1px) scale(0.96, 0.94);
+    box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.55),
+        inset 0 -3px 8px rgba(176, 78, 121, 0.35),
+        0 6px 14px rgba(214, 118, 160, 0.28);
 }
 
 #loginMessage {
-    margin-top: 12px;
-    min-height: 18px;
-    font-size: 12.5px;
+    margin-top: 14px;
+    min-height: 20px;
     text-align: center;
+    font-size: 13px;
+    font-weight: 500;
 }
 
 .footer {
     margin-top: 18px;
     font-size: 12px;
-    color: #9ca3af;
+    color: #a8748b;
 }
 
-@media (max-width: 680px) {
-    .split-card {
-        grid-template-columns: 1fr;
-        min-height: auto;
+@media (max-width: 440px) {
+    .bubble-login-card {
+        padding: 24px 20px 22px;
+        border-radius: 26px;
     }
 
-    .character-stage {
-        padding: 18px;
-    }
-
-    .characters-svg {
-        max-width: 190px;
-    }
-
-    .form-side {
-        padding: 26px 22px;
+    h1 {
+        font-size: 25px;
     }
 }
