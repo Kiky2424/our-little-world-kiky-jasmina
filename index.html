@@ -8,241 +8,93 @@
 </head>
 <body>
 
-    <div class="login-shell" id="loginShell">
-        <div class="split-card">
-            <div class="character-stage" id="characterStage" aria-hidden="true">
-                <svg class="characters-svg" viewBox="0 0 260 240">
-                    <g id="charPurple" class="char-purple">
-                        <rect x="84" y="54" width="64" height="156" rx="30" fill="#7c3aed"/>
-                        <g id="eyesPurple" class="eyes-group">
-                            <circle cx="106" cy="94" r="5.2" fill="#ffffff"/>
-                            <circle cx="128" cy="94" r="5.2" fill="#ffffff"/>
-                        </g>
-                    </g>
-
-                    <g id="charOrange" class="char-orange">
-                        <path d="M26 210 C26 146, 68 124, 108 124 C148 124, 170 156, 170 210 Z" fill="#fb7c2b"/>
-                        <g id="eyesOrange" class="eyes-group">
-                            <circle cx="84" cy="166" r="4.5" fill="#1f1f24"/>
-                            <circle cx="106" cy="166" r="4.5" fill="#1f1f24"/>
-                            <path d="M90 176 Q95 181 100 176" fill="none" stroke="#1f1f24" stroke-width="2.4" stroke-linecap="round"/>
-                        </g>
-                    </g>
-
-                    <g id="charYellow" class="char-yellow">
-                        <path d="M150 210 L150 132 C150 112, 166 102, 182 102 C198 102, 208 116, 208 210 Z" fill="#f7c61b"/>
-                        <g id="eyesYellow" class="eyes-group">
-                            <circle cx="168" cy="134" r="4.4" fill="#1f1f24"/>
-                            <circle cx="188" cy="134" r="4.4" fill="#1f1f24"/>
-                            <line x1="173" y1="145" x2="184" y2="145" stroke="#1f1f24" stroke-width="2.4" stroke-linecap="round"/>
-                        </g>
-                    </g>
-
-                    <g id="charDark" class="char-dark">
-                        <rect x="114" y="156" width="46" height="54" rx="22" fill="#18181c"/>
-                        <g id="eyesDark" class="eyes-group">
-                            <circle cx="128" cy="176" r="3.6" fill="#ffffff"/>
-                            <circle cx="144" cy="176" r="3.6" fill="#ffffff"/>
-                        </g>
-                    </g>
-                </svg>
-            </div>
-
-            <div class="form-side">
-                <div class="brand-mark">✦</div>
-                <h1>Our Little World</h1>
-                <p class="subtitle">A little place for our memories ♡</p>
-
-                <form id="loginForm">
-                    <label for="username">Username</label>
-                    <input
-                        type="text"
-                        id="username"
-                        placeholder="Masukkan username"
-                        autocomplete="username"
-                        required
-                    >
-
-                    <label for="password">Password</label>
-                    <div class="password-wrap">
-                        <input
-                            type="password"
-                            id="password"
-                            placeholder="Masukkan password"
-                            autocomplete="current-password"
-                            required
-                        >
-                        <button type="button" class="toggle-eye" id="toggleEyeBtn" aria-label="Tampilkan atau sembunyikan password">👁</button>
-                    </div>
-
-                    <button type="submit" class="login-btn" id="submitBtn">Login ♡</button>
-                    <p id="loginMessage"></p>
-                </form>
-
-                <p class="footer">Made with love and memories ✿</p>
-            </div>
-        </div>
+    <!-- Latar Gelembung Kaca & Cahaya Pink -->
+    <div class="glass-bubbles-bg" aria-hidden="true">
+        <span class="glass-bubble b1"></span>
+        <span class="glass-bubble b2"></span>
+        <span class="glass-bubble b3"></span>
+        <span class="glass-bubble b4"></span>
+        <span class="glass-bubble b5"></span>
+        <span class="glass-bubble b6"></span>
     </div>
+
+    <main class="bubble-login-card" id="loginCard">
+        <div class="bunny-bubble-frame" aria-hidden="true">
+            <img src="assets/bunny-1.png" alt="Kelinci lucu" class="bunny-static-img">
+        </div>
+
+        <div class="pill-tag">✦ Our Little World ✦</div>
+        <h1>Our Little World</h1>
+        <p class="subtitle">A little place for our memories ♡</p>
+
+        <form id="loginForm">
+            <label for="username">Username</label>
+            <div class="glass-input-wrap">
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Masukkan username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <label for="password">Password</label>
+            <div class="glass-input-wrap password-field">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Masukkan password"
+                    autocomplete="current-password"
+                    required
+                >
+                <button
+                    type="button"
+                    class="bubble-peek-btn"
+                    id="peekPasswordBtn"
+                    aria-label="Lihat atau sembunyikan password"
+                >👁</button>
+            </div>
+
+            <button type="submit" class="iphone-bubble-btn">
+                <span class="btn-gloss" aria-hidden="true"></span>
+                <span class="btn-label">Login ♡</span>
+            </button>
+
+            <p id="loginMessage"></p>
+        </form>
+
+        <p class="footer">Made with love and memories ✿</p>
+    </main>
 
     <script src="js/auth.js"></script>
     <script>
         (function () {
-            function initLoginMascot() {
-                const shell = document.getElementById("loginShell");
-                const charPurple = document.getElementById("charPurple");
-                const charOrange = document.getElementById("charOrange");
-                const charYellow = document.getElementById("charYellow");
-                const charDark = document.getElementById("charDark");
+            const card = document.getElementById("loginCard");
+            const passInput = document.getElementById("password");
+            const peekBtn = document.getElementById("peekPasswordBtn");
+            const msgEl = document.getElementById("loginMessage");
 
-                const eyesPurple = document.getElementById("eyesPurple");
-                const eyesOrange = document.getElementById("eyesOrange");
-                const eyesYellow = document.getElementById("eyesYellow");
-                const eyesDark = document.getElementById("eyesDark");
-
-                const userInput = document.getElementById("username");
-                const passInput = document.getElementById("password");
-                const toggleEyeBtn = document.getElementById("toggleEyeBtn");
-                const submitBtn = document.getElementById("submitBtn");
-                const msgEl = document.getElementById("loginMessage");
-
-                let isPassFocused = false;
-                let isPassShown = false;
-
-                function setEyes(x, y) {
-                    if (eyesPurple) eyesPurple.setAttribute("transform", `translate(${x}, ${y})`);
-                    if (eyesOrange) eyesOrange.setAttribute("transform", `translate(${x}, ${y})`);
-                    if (eyesYellow) eyesYellow.setAttribute("transform", `translate(${x}, ${y})`);
-                    if (eyesDark) eyesDark.setAttribute("transform", `translate(${x * 1.15}, ${y})`);
-                }
-
-                function setPose(pose) {
-                    if (charPurple && pose.purple) charPurple.setAttribute("transform", pose.purple);
-                    if (charOrange && pose.orange) charOrange.setAttribute("transform", pose.orange);
-                    if (charYellow && pose.yellow) charYellow.setAttribute("transform", pose.yellow);
-                    if (charDark && pose.dark) charDark.setAttribute("transform", pose.dark);
-                }
-
-                function syncReaction() {
-                    if (isPassShown) {
-                        setEyes(5, 1);
-                        setPose({
-                            purple: "translate(8, -2) rotate(6 116 140)",
-                            orange: "translate(5, -1) rotate(3 98 180)",
-                            yellow: "translate(5, -2) rotate(4 178 160)",
-                            dark: "translate(7, -3) rotate(5 137 190)"
-                        });
-                        return;
-                    }
-
-                    if (isPassFocused) {
-                        setEyes(-3.5, 4.5);
-                        setPose({
-                            purple: "translate(-4, 9) rotate(-7 116 140)",
-                            orange: "translate(-2, 6) rotate(-4 98 180)",
-                            yellow: "translate(3, 6) rotate(5 178 160)",
-                            dark: "translate(0, 4) rotate(0 137 190)"
-                        });
-                        return;
-                    }
-
-                    if (document.activeElement === userInput && userInput) {
-                        const len = userInput.value.length;
-                        const caret = typeof userInput.selectionStart === "number" ? userInput.selectionStart : len;
-                        const ratio = Math.min(Math.max(caret / 18, 0), 1);
-                        const x = Number(((ratio - 0.5) * 7.5).toFixed(2));
-                        const tilt = Number(((ratio - 0.5) * 6).toFixed(2));
-
-                        setEyes(x, 2);
-                        setPose({
-                            purple: `translate(${(x * 0.4).toFixed(2)}, -2) rotate(${tilt} 116 140)`,
-                            orange: `translate(${(x * 0.25).toFixed(2)}, -1) rotate(${(tilt * 0.5).toFixed(2)} 98 180)`,
-                            yellow: `translate(${(x * 0.35).toFixed(2)}, -2) rotate(${(tilt * 0.7).toFixed(2)} 178 160)`,
-                            dark: `translate(${(x * 0.3).toFixed(2)}, 0) rotate(0 137 190)`
-                        });
-                        return;
-                    }
-
-                    setEyes(0, 0);
-                    setPose({
-                        purple: "translate(0, 0) rotate(0 116 140)",
-                        orange: "translate(0, 0) rotate(0 98 180)",
-                        yellow: "translate(0, 0) rotate(0 178 160)",
-                        dark: "translate(0, 0) rotate(0 137 190)"
-                    });
-                }
-
-                if (userInput) {
-                    userInput.addEventListener("focus", function () {
-                        isPassFocused = false;
-                        syncReaction();
-                    });
-                    userInput.addEventListener("input", function () {
-                        if (!isPassFocused && !isPassShown) syncReaction();
-                    });
-                    userInput.addEventListener("click", function () {
-                        if (!isPassFocused && !isPassShown) syncReaction();
-                    });
-                    userInput.addEventListener("keyup", function () {
-                        if (!isPassFocused && !isPassShown) syncReaction();
-                    });
-                    userInput.addEventListener("blur", syncReaction);
-                }
-
-                if (passInput) {
-                    passInput.addEventListener("focus", function () {
-                        isPassFocused = true;
-                        syncReaction();
-                    });
-                    passInput.addEventListener("blur", function () {
-                        isPassFocused = false;
-                        syncReaction();
-                    });
-                }
-
-                if (toggleEyeBtn && passInput) {
-                    toggleEyeBtn.addEventListener("click", function () {
-                        isPassShown = passInput.type === "password";
-                        passInput.type = isPassShown ? "text" : "password";
-                        toggleEyeBtn.textContent = isPassShown ? "🙈" : "👁";
-                        syncReaction();
-                    });
-                }
-
-                if (submitBtn) {
-                    submitBtn.addEventListener("mouseenter", function () {
-                        if (!isPassFocused && !isPassShown) {
-                            setEyes(4.5, 3);
-                            setPose({
-                                purple: "translate(4, 2) rotate(4 116 140)",
-                                orange: "translate(2, 1) rotate(2 98 180)",
-                                yellow: "translate(3, 1) rotate(3 178 160)",
-                                dark: "translate(3, 1) rotate(0 137 190)"
-                            });
-                        }
-                    });
-                    submitBtn.addEventListener("mouseleave", syncReaction);
-                }
-
-                if (msgEl && shell && typeof MutationObserver !== "undefined") {
-                    const observer = new MutationObserver(function () {
-                        const txt = msgEl.textContent.trim();
-                        if (!txt) return;
-                        if (/salah|gagal|keliru|invalid|error|tidak/i.test(txt)) {
-                            shell.classList.remove("shake");
-                            void shell.offsetWidth;
-                            shell.classList.add("shake");
-                        }
-                    });
-                    observer.observe(msgEl, { childList: true, characterData: true, subtree: true });
-                }
-
-                syncReaction();
+            if (peekBtn && passInput) {
+                peekBtn.addEventListener("click", function () {
+                    const isHidden = passInput.type === "password";
+                    passInput.type = isHidden ? "text" : "password";
+                    peekBtn.textContent = isHidden ? "🙈" : "👁";
+                    peekBtn.classList.toggle("is-active", isHidden);
+                });
             }
 
-            if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", initLoginMascot);
-            } else {
-                initLoginMascot();
+            if (msgEl && card && typeof MutationObserver !== "undefined") {
+                const observer = new MutationObserver(function () {
+                    const txt = msgEl.textContent.trim();
+                    if (!txt) return;
+                    if (/salah|gagal|keliru|invalid|error|tidak/i.test(txt)) {
+                        card.classList.remove("shake");
+                        void card.offsetWidth;
+                        card.classList.add("shake");
+                    }
+                });
+                observer.observe(msgEl, { childList: true, characterData: true, subtree: true });
             }
         })();
     </script>
