@@ -13,8 +13,8 @@ async function syncAppSettingsFromDatabase() {
     };
 
     let current = {
-        displayName: "Kiky",
-        anniversaryDate: "2024-01-01",
+        displayName: "Kiky & Mina",
+        anniversaryDate: "2026-11-21",
         accent: "rose",
         wallpaperData: ""
     };
@@ -29,31 +29,27 @@ async function syncAppSettingsFromDatabase() {
         : null;
 
     if (client) {
-        const { data, error } = await client
-            .from(SETTINGS_TABLE)
-            .select("*")
-            .eq("id", SETTINGS_ROW_ID)
-            .maybeSingle();
+        try {
+            const { data, error } = await client
+                .from(SETTINGS_TABLE)
+                .select("*")
+                .eq("id", SETTINGS_ROW_ID)
+                .maybeSingle();
 
-        if (!error && data) {
-            current = {
-                displayName: data.display_name || current.displayName,
-                anniversaryDate: data.anniversary_date || current.anniversaryDate,
-                accent: accentMap[data.accent] ? data.accent : current.accent,
-                wallpaperData: data.wallpaper_url || ""
-            };
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify(current));
+            if (!error && data) {
+                current = {
+                    displayName: data.display_name || current.displayName,
+                    anniversaryDate: data.anniversary_date || current.anniversaryDate,
+                    accent: accentMap[data.accent] ? data.accent : current.accent,
+                    wallpaperData: data.wallpaper_url || ""
+                };
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(current));
+            } else if (error) {
+                console.error("Gagal membaca app_settings dari Supabase:", error);
+            }
+        } catch (err) {
+            console.error("Error saat sinkron app_settings:", err);
         }
-    }
-
-    const accentHex = accentMap[current.accent] || accentMap.rose;
-    document.documentElement.style.setProperty("--accent-main", accentHex);
-
-    if (current.wallpaperData) {
-        document.body.style.backgroundImage = `linear-gradient(rgba(255, 241, 245, 0.72), rgba(255, 241, 245, 0.72)), url("${current.wallpaperData}")`;
-        document.body.style.backgroundSize = "cover";
-        document.body.style.backgroundPosition = "center";
-        document.body.style.backgroundAttachment = "fixed";
     }
 
     return current;
@@ -73,8 +69,8 @@ if (logoutBtn) {
     });
 }
 
-// 3. Sinkronisasi Nama, Tanggal/Hari, Aksen Warna, dan Wallpaper dari Settings
-(function syncSettingsToDashboard() {
+// 3. Sinkronisasi Nama, Tanggal/Hari, Aksen Warna, dan Wallpaper dari Settings & Database
+(async function syncSettingsToDashboard() {
     const SETTINGS_KEY = "ourLittleWorld_settings_v1";
     const defaultSettings = {
         displayName: "Kiky & Mina",
@@ -110,50 +106,61 @@ if (logoutBtn) {
         }
     };
 
-    let s = { ...defaultSettings };
+    function renderDashboardSettings(s) {
+        const nameEl = document.getElementById("dashboardName");
+        if (nameEl && s.displayName) {
+            nameEl.textContent = s.displayName;
+        }
+
+        const dateStr = s.anniversaryDate || "2026-11-21";
+        const startDate = new Date(`${dateStr}T00:00:00`);
+        const daysEl = document.getElementById("daysTogether");
+        if (daysEl && !Number.isNaN(startDate.getTime())) {
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffTime = Math.abs(todayStart - startDate);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            daysEl.textContent = String(diffDays);
+        }
+
+        const theme = themeMap[s.accent] || themeMap.rose;
+        const root = document.documentElement;
+        root.style.setProperty("--accent-main", theme.main);
+        root.style.setProperty("--accent-soft", theme.soft);
+        root.style.setProperty("--bg-top", theme.top);
+        root.style.setProperty("--bg-bottom", theme.bottom);
+
+        if (s.wallpaperData) {
+            document.body.style.backgroundImage = `
+                radial-gradient(circle at 12% 15%, var(--accent-soft) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, var(--accent-soft) 0%, transparent 48%),
+                linear-gradient(145deg, rgba(255, 244, 248, 0.76) 0%, rgba(255, 230, 240, 0.76) 60%, rgba(255, 248, 251, 0.76) 100%),
+                url("${s.wallpaperData}")
+            `;
+            document.body.style.backgroundSize = "auto, auto, auto, cover";
+            document.body.style.backgroundPosition = "0 0, 0 0, 0 0, center";
+            document.body.style.backgroundAttachment = "scroll, scroll, scroll, fixed";
+        } else {
+            document.body.style.backgroundImage = "";
+            document.body.style.backgroundSize = "";
+            document.body.style.backgroundPosition = "";
+            document.body.style.backgroundAttachment = "";
+        }
+    }
+
+    // 1) Tampilkan cache lokal lebih dulu agar tidak berkedip
+    let localSettings = { ...defaultSettings };
     try {
         const raw = localStorage.getItem(SETTINGS_KEY);
         if (raw) {
-            s = { ...defaultSettings, ...JSON.parse(raw) };
+            localSettings = { ...defaultSettings, ...JSON.parse(raw) };
         }
     } catch {}
+    renderDashboardSettings(localSettings);
 
-    // Update Nama Sapaan di <span id="dashboardName">
-    const nameEl = document.getElementById("dashboardName");
-    if (nameEl && s.displayName) {
-        nameEl.textContent = s.displayName;
-    }
-
-    // Hitung jumlah hari sejak tanggal dari Settings (fallback ke 2026-11-21)
-    const dateStr = s.anniversaryDate || "2026-11-21";
-    const startDate = new Date(`${dateStr}T00:00:00`);
-    const daysEl = document.getElementById("daysTogether");
-    if (daysEl && !Number.isNaN(startDate.getTime())) {
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const diffTime = Math.abs(todayStart - startDate);
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-        daysEl.textContent = String(diffDays);
-    }
-
-    // Terapkan aksen warna via CSS variables
-    const theme = themeMap[s.accent] || themeMap.rose;
-    const root = document.documentElement;
-    root.style.setProperty("--accent-main", theme.main);
-    root.style.setProperty("--accent-soft", theme.soft);
-    root.style.setProperty("--bg-top", theme.top);
-    root.style.setProperty("--bg-bottom", theme.bottom);
-
-    // Terapkan wallpaper jika ada (tetap pertahankan layer radial & linear gradient kaca)
-    if (s.wallpaperData) {
-        document.body.style.backgroundImage = `
-            radial-gradient(circle at 12% 15%, var(--accent-soft) 0%, transparent 45%),
-            radial-gradient(circle at 88% 82%, var(--accent-soft) 0%, transparent 48%),
-            linear-gradient(145deg, rgba(255, 244, 248, 0.76) 0%, rgba(255, 230, 240, 0.76) 60%, rgba(255, 248, 251, 0.76) 100%),
-            url("${s.wallpaperData}")
-        `;
-        document.body.style.backgroundSize = "auto, auto, auto, cover";
-        document.body.style.backgroundPosition = "0 0, 0 0, 0 0, center";
-        document.body.style.backgroundAttachment = "scroll, scroll, scroll, fixed";
+    // 2) Tarik data terbaru dari Supabase lalu perbarui tampilan di HP/perangkat ini
+    const remoteSettings = await syncAppSettingsFromDatabase();
+    if (remoteSettings) {
+        renderDashboardSettings({ ...defaultSettings, ...remoteSettings });
     }
 })();
