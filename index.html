@@ -16,54 +16,66 @@
 
     <div class="login-card" id="loginCard">
         <div class="bunny-mascot" id="bunnyMascot" aria-hidden="true">
-            <svg viewBox="0 0 120 108" width="94" height="86">
-                <!-- Telinga -->
+            <svg viewBox="0 0 140 132" width="106" height="100">
+                <!-- Ekor kecil -->
+                <circle cx="105" cy="96" r="9" fill="#fffafc" stroke="#d998b0" stroke-width="2.2"/>
+
+                <!-- Telinga: kiri tegak lembut, kanan agak miring seperti pilihan #1 -->
                 <g class="bunny-ear-l">
-                    <rect x="34" y="8" width="15" height="42" rx="7.5" fill="#fffafc" stroke="#e39db9" stroke-width="2.4"/>
-                    <rect x="38" y="14" width="7" height="28" rx="3.5" fill="#ffb8d4"/>
+                    <path d="M44 52 C38 28, 42 10, 51 10 C60 10, 62 28, 56 52 Z" fill="#fff6f9" stroke="#d998b0" stroke-width="2.4" stroke-linejoin="round"/>
+                    <path d="M47.5 47 C44 30, 46.5 17, 51 17 C55.5 17, 56.5 30, 53 47 Z" fill="#ffc2d9"/>
                 </g>
+
                 <g class="bunny-ear-r">
-                    <rect x="71" y="8" width="15" height="42" rx="7.5" fill="#fffafc" stroke="#e39db9" stroke-width="2.4"/>
-                    <rect x="75" y="14" width="7" height="28" rx="3.5" fill="#ffb8d4"/>
+                    <path d="M78 52 C80 28, 92 14, 100 18 C108 22, 103 40, 89 54 Z" fill="#fff6f9" stroke="#d998b0" stroke-width="2.4" stroke-linejoin="round"/>
+                    <path d="M82 48 C84 32, 92 22, 96.5 24.5 C101 27, 97 38, 87.5 49 Z" fill="#ffc2d9"/>
                 </g>
 
-                <!-- Kepala & Pipi -->
-                <ellipse cx="60" cy="67" rx="35" ry="29" fill="#fffafc" stroke="#e39db9" stroke-width="2.4"/>
-                <ellipse cx="40" cy="72" rx="6" ry="3.8" fill="#ffa3c8" opacity="0.75"/>
-                <ellipse cx="80" cy="72" rx="6" ry="3.8" fill="#ffa3c8" opacity="0.75"/>
+                <!-- Badan chubby -->
+                <path d="M40 82 C34 98, 38 118, 66 118 C94 118, 100 98, 92 82 Z" fill="#fff6f9" stroke="#d998b0" stroke-width="2.4" stroke-linejoin="round"/>
 
-                <!-- Mata Normal + Bola Mata yang Mengikuti Ketikan -->
-                <g class="eyes-normal">
-                    <circle cx="46" cy="63" r="6.2" fill="#ffe8f1" stroke="#e39db9" stroke-width="1.3"/>
-                    <circle cx="74" cy="63" r="6.2" fill="#ffe8f1" stroke="#e39db9" stroke-width="1.3"/>
+                <!-- Kepala bulat chubby -->
+                <path d="M35 72 C33 53, 47 44, 67 44 C87 44, 101 53, 99 72 C100 84, 90 92, 67 92 C44 92, 34 84, 35 72 Z" fill="#fff6f9" stroke="#d998b0" stroke-width="2.4" stroke-linejoin="round"/>
+
+                <!-- Pipi merona -->
+                <ellipse cx="45" cy="75" rx="7.5" ry="4.5" fill="#ff9ec4" opacity="0.72"/>
+                <ellipse cx="89" cy="75" rx="7.5" ry="4.5" fill="#ff9ec4" opacity="0.72"/>
+                <path d="M42 73 L44 76 M45 72.5 L47 75.5" stroke="#e47ca7" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+                <path d="M87 72.5 L85 75.5 M90 73 L88 76" stroke="#e47ca7" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+
+                <!-- Mata + Bola Mata Mengikuti Ketikan -->
+                <g class="bunny-eyes-group">
+                    <circle cx="53" cy="67" r="6.8" fill="#ffe8f1" stroke="#d998b0" stroke-width="1.3"/>
+                    <circle cx="81" cy="67" r="6.8" fill="#ffe8f1" stroke="#d998b0" stroke-width="1.3"/>
 
                     <g id="bunnyPupils" class="bunny-pupils">
-                        <circle cx="46" cy="63" r="3.4" fill="#87566b"/>
-                        <circle cx="47.2" cy="61.7" r="1.15" fill="#ffffff"/>
+                        <circle cx="53" cy="67" r="3.9" fill="#6d4354"/>
+                        <circle cx="54.5" cy="65.3" r="1.45" fill="#ffffff"/>
+                        <circle cx="51.7" cy="68.3" r="0.75" fill="#ffffff" opacity="0.85"/>
 
-                        <circle cx="74" cy="63" r="3.4" fill="#87566b"/>
-                        <circle cx="75.2" cy="61.7" r="1.15" fill="#ffffff"/>
+                        <circle cx="81" cy="67" r="3.9" fill="#6d4354"/>
+                        <circle cx="82.5" cy="65.3" r="1.45" fill="#ffffff"/>
+                        <circle cx="79.7" cy="68.3" r="0.75" fill="#ffffff" opacity="0.85"/>
                     </g>
                 </g>
 
-                <!-- Mata Merem (Saat Isi Password) -->
-                <g class="eyes-closed">
-                    <path d="M40.5 63.5 Q46 67.5 51.5 63.5" fill="none" stroke="#87566b" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M68.5 63.5 Q74 67.5 79.5 63.5" fill="none" stroke="#87566b" stroke-width="2.4" stroke-linecap="round"/>
+                <!-- Hidung & mulut lucu -->
+                <ellipse cx="67" cy="71.5" rx="3.2" ry="2.2" fill="#e87ca8"/>
+                <path d="M67 73.7 L67 76" stroke="#6d4354" stroke-width="2" stroke-linecap="round"/>
+                <path d="M61 76 Q64 79.5 67 76 Q70 79.5 73 76" fill="none" stroke="#6d4354" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Tangan yang naik menutup mata saat isi password, dan sedikit turun saat ngintip -->
+                <g class="bunny-hands">
+                    <!-- Tangan kiri -->
+                    <g class="hand-left">
+                        <path d="M47 104 C44 92, 42 74, 53 63 C59 58, 64 64, 59 72 C56 77, 56 91, 57 104 Z" fill="#fff6f9" stroke="#d998b0" stroke-width="2.3" stroke-linejoin="round"/>
+                    </g>
+
+                    <!-- Tangan kanan -->
+                    <g class="hand-right">
+                        <path d="M87 104 C90 92, 92 74, 81 63 C75 58, 70 64, 75 72 C78 77, 78 91, 77 104 Z" fill="#fff6f9" stroke="#d998b0" stroke-width="2.3" stroke-linejoin="round"/>
+                    </g>
                 </g>
-
-                <!-- Mata Ngintip: Kiri Merem, Kanan Terbuka Mengintip -->
-                <g class="eyes-peeking">
-                    <path d="M40.5 63.5 Q46 67.5 51.5 63.5" fill="none" stroke="#87566b" stroke-width="2.4" stroke-linecap="round"/>
-
-                    <ellipse cx="74" cy="63" rx="6.2" ry="4.2" fill="#ffe8f1" stroke="#e39db9" stroke-width="1.3"/>
-                    <circle cx="76.4" cy="63" r="2.7" fill="#87566b"/>
-                    <circle cx="77.4" cy="61.9" r="0.95" fill="#ffffff"/>
-                </g>
-
-                <!-- Hidung & Mulut -->
-                <path d="M57.2 70 Q60 72.8 62.8 70" fill="#e57ca7"/>
-                <path d="M54.5 74.5 Q57.2 78 60 74.5 Q62.8 78 65.5 74.5" fill="none" stroke="#87566b" stroke-width="2" stroke-linecap="round"/>
             </svg>
             <div class="decoration" id="mascotMood">🌷 ♡ 🌷</div>
         </div>
@@ -128,20 +140,9 @@
                 }
             }
 
-            function updateEyeState() {
-                if (!mascot) return;
-                mascot.classList.remove("eyes-mode-closed", "eyes-mode-peeking");
-
-                if (isPasswordVisible) {
-                    mascot.classList.add("eyes-mode-peeking");
-                    if (mood) mood.textContent = "👀 eh ngintip dikit~";
-                } else if (isPasswordFocused) {
-                    mascot.classList.add("eyes-mode-closed");
-                    if (mood) mood.textContent = "🙈 merem dulu ya~";
-                } else if (document.activeElement === userInput) {
-                    if (mood) mood.textContent = "✨ halo sayang ✨";
-                } else {
-                    if (mood) mood.textContent = "🌷 ♡ 🌷";
+            function resetPupils() {
+                if (pupils) {
+                    pupils.style.transform = "translate(0px, 0px)";
                 }
             }
 
@@ -153,22 +154,41 @@
                 const caretPos = typeof userInput.selectionStart === "number" ? userInput.selectionStart : len;
                 const ratio = Math.min(Math.max(caretPos / 18, 0), 1);
 
-                const moveX = (ratio - 0.5) * 5.2;
-                const moveY = 1.6;
+                const moveX = (ratio - 0.5) * 5.6;
+                const moveY = 1.8;
                 pupils.style.transform = `translate(${moveX.toFixed(2)}px, ${moveY.toFixed(2)}px)`;
             }
 
-            function resetPupils() {
-                if (pupils) {
-                    pupils.style.transform = "translate(0px, 0px)";
+            function updateMascotState() {
+                if (!mascot) return;
+                mascot.classList.remove("cover-eyes", "peek-eyes");
+
+                if (isPasswordVisible) {
+                    // Buka tangan sedikit: mata kanan mengintip ke arah input
+                    if (pupils) {
+                        pupils.style.transform = "translate(2.6px, 1.5px)";
+                    }
+                    mascot.classList.add("peek-eyes");
+                    if (mood) mood.textContent = "👀 eh ngintip dikit~";
+                } else if (isPasswordFocused) {
+                    // Tutup mata pakai tangan saat mengisi password
+                    resetPupils();
+                    mascot.classList.add("cover-eyes");
+                    if (mood) mood.textContent = "🙈 tutup mata dulu~";
+                } else if (document.activeElement === userInput) {
+                    mascot.classList.remove("cover-eyes", "peek-eyes");
+                    followTypingOnUsername();
+                    if (mood) mood.textContent = "✨ halo sayang ✨";
+                } else {
+                    resetPupils();
+                    if (mood) mood.textContent = "🌷 ♡ 🌷";
                 }
             }
 
             if (userInput) {
                 userInput.addEventListener("focus", () => {
                     isPasswordFocused = false;
-                    updateEyeState();
-                    followTypingOnUsername();
+                    updateMascotState();
                 });
 
                 userInput.addEventListener("input", followTypingOnUsername);
@@ -176,21 +196,19 @@
                 userInput.addEventListener("keyup", followTypingOnUsername);
 
                 userInput.addEventListener("blur", () => {
-                    resetPupils();
-                    updateEyeState();
+                    updateMascotState();
                 });
             }
 
             if (passInput) {
                 passInput.addEventListener("focus", () => {
                     isPasswordFocused = true;
-                    resetPupils();
-                    updateEyeState();
+                    updateMascotState();
                 });
 
                 passInput.addEventListener("blur", () => {
                     isPasswordFocused = false;
-                    updateEyeState();
+                    updateMascotState();
                 });
             }
 
@@ -199,7 +217,7 @@
                     isPasswordVisible = passInput.type === "password";
                     passInput.type = isPasswordVisible ? "text" : "password";
                     peekBtn.textContent = isPasswordVisible ? "🙈" : "👁";
-                    updateEyeState();
+                    updateMascotState();
                 });
             }
 
