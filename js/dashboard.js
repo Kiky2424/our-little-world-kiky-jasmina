@@ -22,11 +22,31 @@ if (logoutBtn) {
         wallpaperData: ""
     };
 
-    const accentMap = {
-        rose: "#c46d91",
-        blush: "#d982a6",
-        mauve: "#a85b7c",
-        peach: "#d68a7a"
+    const themeMap = {
+        rose: {
+            main: "#c46d91",
+            soft: "#ffd6e7",
+            top: "#fff4f8",
+            bottom: "#ffe6f0"
+        },
+        blush: {
+            main: "#d982a6",
+            soft: "#ffdce9",
+            top: "#fff5f9",
+            bottom: "#ffe9f2"
+        },
+        mauve: {
+            main: "#a85b7c",
+            soft: "#f7d4e4",
+            top: "#fdf2f7",
+            bottom: "#f9e3ee"
+        },
+        peach: {
+            main: "#d68a7a",
+            soft: "#ffe0d6",
+            top: "#fff6f2",
+            bottom: "#ffe9e2"
+        }
     };
 
     let s = { ...defaultSettings };
@@ -55,18 +75,24 @@ if (logoutBtn) {
         daysEl.textContent = String(diffDays);
     }
 
-    // Terapkan aksen warna
-    const accentColor = accentMap[s.accent] || accentMap.rose;
-    document.documentElement.style.setProperty("--accent-main", accentColor);
-    document.querySelectorAll("h1, h2, .brand").forEach((el) => {
-        el.style.color = accentColor;
-    });
+    // Terapkan aksen warna via CSS variables
+    const theme = themeMap[s.accent] || themeMap.rose;
+    const root = document.documentElement;
+    root.style.setProperty("--accent-main", theme.main);
+    root.style.setProperty("--accent-soft", theme.soft);
+    root.style.setProperty("--bg-top", theme.top);
+    root.style.setProperty("--bg-bottom", theme.bottom);
 
-    // Terapkan wallpaper jika ada
+    // Terapkan wallpaper jika ada (tetap pertahankan layer radial & linear gradient kaca)
     if (s.wallpaperData) {
-        document.body.style.backgroundImage = `linear-gradient(rgba(255, 241, 245, 0.72), rgba(255, 241, 245, 0.72)), url("${s.wallpaperData}")`;
-        document.body.style.backgroundSize = "cover";
-        document.body.style.backgroundPosition = "center";
-        document.body.style.backgroundAttachment = "fixed";
+        document.body.style.backgroundImage = `
+            radial-gradient(circle at 12% 15%, var(--accent-soft) 0%, transparent 45%),
+            radial-gradient(circle at 88% 82%, var(--accent-soft) 0%, transparent 48%),
+            linear-gradient(145deg, rgba(255, 244, 248, 0.76) 0%, rgba(255, 230, 240, 0.76) 60%, rgba(255, 248, 251, 0.76) 100%),
+            url("${s.wallpaperData}")
+        `;
+        document.body.style.backgroundSize = "auto, auto, auto, cover";
+        document.body.style.backgroundPosition = "0 0, 0 0, 0 0, center";
+        document.body.style.backgroundAttachment = "scroll, scroll, scroll, fixed";
     }
 })();
