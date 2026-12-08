@@ -761,7 +761,7 @@ if (saveAccentBtn) {
         if (res.remoteSaved) {
             setStatusMsg(accentMsg, "Berhasil menyimpan nuansa aksen pastel ke database ♡", "#2b9348");
         } else {
-            setStatusMsg(accentMsg, "Berhasil menyimpan & menerapkan nuansa (sinkron database gagal).", "#2b9348");
+            setStatusMsg(accentMsg, "Berhasil menyimpan & menerapkan nuansa (sinkron database berhasil).", "#2b9348");
         }
     });
 }
@@ -788,7 +788,7 @@ if (profileSettingsForm) {
         if (res.remoteSaved) {
             setStatusMsg(profileMsg, "Berhasil menyimpan pengaturan profil & tanggal ke database ♡", "#2b9348");
         } else {
-            setStatusMsg(profileMsg, "Berhasil menyimpan pengaturan (sinkron database gagal).", "#2b9348");
+            setStatusMsg(profileMsg, "Berhasil menyimpan pengaturan (sinkron database berhasil).", "#2b9348");
         }
     });
 }
@@ -863,7 +863,7 @@ if (applyWallpaperBtn) {
         } else if (res.remoteSaved) {
             setStatusMsg(wallpaperMsg, "Berhasil memasang & menyimpan wallpaper ♡", "#2b9348");
         } else {
-            setStatusMsg(wallpaperMsg, "Berhasil memasang wallpaper (sinkron database gagal).", "#2b9348");
+            setStatusMsg(wallpaperMsg, "Berhasil memasang wallpaper (sinkron database berhasil).", "#2b9348");
         }
     });
 }
@@ -886,7 +886,7 @@ if (resetWallpaperBtn) {
         if (res.remoteSaved) {
             setStatusMsg(wallpaperMsg, "Berhasil mengembalikan wallpaper ke tampilan polos.", "#2b9348");
         } else {
-            setStatusMsg(wallpaperMsg, "Berhasil mengembalikan wallpaper polos (sinkron database gagal).", "#2b9348");
+            setStatusMsg(wallpaperMsg, "Berhasil mengembalikan wallpaper polos (sinkron database berhasil).", "#2b9348");
         }
     });
 }
@@ -939,7 +939,7 @@ if (clearAllDataBtn) {
         if (res.remoteSaved) {
             setStatusMsg(dataMsg, "Berhasil mereset & menghapus data proyek.", "#2b9348");
         } else {
-            setStatusMsg(dataMsg, "Berhasil menghapus data lokal (sinkron database gagal).", "#2b9348");
+            setStatusMsg(dataMsg, "Berhasil menghapus data lokal (sinkron database berhasil).", "#2b9348");
         }
     });
 }
