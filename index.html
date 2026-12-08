@@ -8,18 +8,106 @@
 </head>
 <body>
 
-    <div class="glass-bubbles-bg" aria-hidden="true">
-        <span class="glass-bubble b1"></span>
-        <span class="glass-bubble b2"></span>
-        <span class="glass-bubble b3"></span>
-        <span class="glass-bubble b4"></span>
-        <span class="glass-bubble b5"></span>
-        <span class="glass-bubble b6"></span>
-    </div>
+    <!-- Bunga-bunga Bergerak di Latar Belakang -->
+    <div class="floating-flowers-bg" id="floatingFlowersBg" aria-hidden="true"></div>
 
     <div class="bubble-login-card" id="loginCard">
-        <div class="bunny-bubble-frame" aria-hidden="true">
-            <img src="assets/bunny-1.png" alt="Kelinci lucu" class="bunny-static-img">
+        <!-- Kucing Lucu Statis Tanpa Tangan -->
+        <div class="pet-bubble-frame" aria-hidden="true">
+            <svg class="pet-static-svg" viewBox="0 0 120 120">
+                <defs>
+                    <linearGradient id="catFur" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fff9fb"/>
+                        <stop offset="100%" stop-color="#ffe0ec"/>
+                    </linearGradient>
+                    <linearGradient id="catInnerEar" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ffc7de"/>
+                        <stop offset="100%" stop-color="#f49bc1"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Ekor Kucing Melengkung Manis -->
+                <path
+                    d="M84 98 C102 98, 108 78, 96 68 C91 64, 86 69, 90 74 C96 81, 92 90, 82 90 Z"
+                    fill="url(#catFur)"
+                    stroke="#df9ab6"
+                    stroke-width="2.2"
+                    stroke-linejoin="round"
+                />
+
+                <!-- Telinga Segitiga Kucing -->
+                <path
+                    d="M36 52 L32 22 C32 19, 36 18, 38 20 L55 43 Z"
+                    fill="url(#catFur)"
+                    stroke="#df9ab6"
+                    stroke-width="2.3"
+                    stroke-linejoin="round"
+                />
+                <path
+                    d="M39 48 L36.5 27 L50 42 Z"
+                    fill="url(#catInnerEar)"
+                />
+
+                <path
+                    d="M84 52 L88 22 C88 19, 84 18, 82 20 L65 43 Z"
+                    fill="url(#catFur)"
+                    stroke="#df9ab6"
+                    stroke-width="2.3"
+                    stroke-linejoin="round"
+                />
+                <path
+                    d="M81 48 L83.5 27 L70 42 Z"
+                    fill="url(#catInnerEar)"
+                />
+
+                <!-- Badan Bulat Chubby Tanpa Tangan -->
+                <path
+                    d="M35 78 C30 96, 36 112, 60 112 C84 112, 90 96, 85 78 Z"
+                    fill="url(#catFur)"
+                    stroke="#df9ab6"
+                    stroke-width="2.3"
+                    stroke-linejoin="round"
+                />
+
+                <!-- Kepala Kucing Bulat Lucu -->
+                <path
+                    d="M29 67 C29 48, 43 40, 60 40 C77 40, 91 48, 91 67 C91 81, 79 88, 60 88 C41 88, 29 81, 29 67 Z"
+                    fill="url(#catFur)"
+                    stroke="#df9ab6"
+                    stroke-width="2.3"
+                    stroke-linejoin="round"
+                />
+
+                <!-- Pipi Merona -->
+                <ellipse cx="41" cy="70" rx="6.8" ry="3.8" fill="#ff9bc2" opacity="0.75"/>
+                <ellipse cx="79" cy="70" rx="6.8" ry="3.8" fill="#ff9bc2" opacity="0.75"/>
+
+                <!-- Kumis Halus -->
+                <line x1="22" y1="65" x2="32" y2="67" stroke="#cf88a5" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="22" y1="71" x2="32" y2="71" stroke="#cf88a5" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="98" y1="65" x2="88" y2="67" stroke="#cf88a5" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="98" y1="71" x2="88" y2="71" stroke="#cf88a5" stroke-width="1.8" stroke-linecap="round"/>
+
+                <!-- Mata Bulat Berkilau -->
+                <circle cx="48" cy="63" r="5.4" fill="#5e3647"/>
+                <circle cx="49.8" cy="61.2" r="1.9" fill="#ffffff"/>
+                <circle cx="46.6" cy="64.6" r="0.9" fill="#ffffff" opacity="0.85"/>
+
+                <circle cx="72" cy="63" r="5.4" fill="#5e3647"/>
+                <circle cx="73.8" cy="61.2" r="1.9" fill="#ffffff"/>
+                <circle cx="70.6" cy="64.6" r="0.9" fill="#ffffff" opacity="0.85"/>
+
+                <!-- Hidung Segitiga Kecil & Mulut Kucing (:3) -->
+                <polygon points="57.5,67.5 62.5,67.5 60,70.3" fill="#e678a5"/>
+                <path
+                    d="M54.5 72 Q57.2 75.3 60 72 Q62.8 75.3 65.5 72"
+                    fill="none"
+                    stroke="#5e3647"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+            </svg>
         </div>
 
         <div class="pill-tag">Our Little World</div>
@@ -69,11 +157,60 @@
     <script src="js/auth.js"></script>
     <script>
         (function () {
+            function createFlowerSvg(petalColor, centerColor) {
+                return (
+                    '<svg viewBox="0 0 64 64" class="flower-svg">' +
+                        '<circle cx="32" cy="15" r="10" fill="' + petalColor + '"/>' +
+                        '<circle cx="48" cy="27" r="10" fill="' + petalColor + '"/>' +
+                        '<circle cx="42" cy="46" r="10" fill="' + petalColor + '"/>' +
+                        '<circle cx="22" cy="46" r="10" fill="' + petalColor + '"/>' +
+                        '<circle cx="16" cy="27" r="10" fill="' + petalColor + '"/>' +
+                        '<circle cx="32" cy="32" r="8.5" fill="' + centerColor + '"/>' +
+                    '</svg>'
+                );
+            }
+
             function initLoginPage() {
                 var card = document.getElementById("loginCard");
                 var passInput = document.getElementById("password");
                 var peekBtn = document.getElementById("peekPasswordBtn");
                 var msgEl = document.getElementById("loginMessage");
+                var flowersBg = document.getElementById("floatingFlowersBg");
+
+                if (flowersBg) {
+                    var palette = [
+                        { petal: "#ffc2db", center: "#fff2a6" },
+                        { petal: "#ffd6e7", center: "#ffe58f" },
+                        { petal: "#f9b3d1", center: "#fff7c2" },
+                        { petal: "#ffe3ef", center: "#ffd166" }
+                    ];
+
+                    var positions = [
+                        { left: "8%",  top: "14%", size: 56, dur: "8.5s", delay: "0s" },
+                        { left: "16%", top: "74%", size: 68, dur: "10s",  delay: "-2.5s" },
+                        { left: "24%", top: "38%", size: 42, dur: "7.5s", delay: "-1.2s" },
+                        { left: "78%", top: "16%", size: 62, dur: "9s",   delay: "-3.1s" },
+                        { left: "84%", top: "68%", size: 72, dur: "10.5s", delay: "-4s" },
+                        { left: "72%", top: "44%", size: 44, dur: "7.8s", delay: "-1.8s" },
+                        { left: "12%", top: "48%", size: 48, dur: "8.2s", delay: "-3.6s" },
+                        { left: "88%", top: "36%", size: 50, dur: "8.8s", delay: "-2.1s" }
+                    ];
+
+                    for (var i = 0; i < positions.length; i++) {
+                        var item = positions[i];
+                        var col = palette[i % palette.length];
+                        var el = document.createElement("div");
+                        el.className = "floating-flower";
+                        el.style.left = item.left;
+                        el.style.top = item.top;
+                        el.style.width = item.size + "px";
+                        el.style.height = item.size + "px";
+                        el.style.setProperty("--dur", item.dur);
+                        el.style.setProperty("--delay", item.delay);
+                        el.innerHTML = createFlowerSvg(col.petal, col.center);
+                        flowersBg.appendChild(el);
+                    }
+                }
 
                 if (peekBtn && passInput) {
                     peekBtn.addEventListener("click", function () {
