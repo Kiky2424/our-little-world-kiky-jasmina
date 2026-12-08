@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Little Memories ♡</title>
+    <title>Our Little Memories</title>
     <link rel="stylesheet" href="css/login.css">
 </head>
 <body>
 
-    <!-- Latar Gelembung Kaca & Cahaya Pink -->
     <div class="glass-bubbles-bg" aria-hidden="true">
         <span class="glass-bubble b1"></span>
         <span class="glass-bubble b2"></span>
@@ -18,14 +17,14 @@
         <span class="glass-bubble b6"></span>
     </div>
 
-    <main class="bubble-login-card" id="loginCard">
+    <div class="bubble-login-card" id="loginCard">
         <div class="bunny-bubble-frame" aria-hidden="true">
             <img src="assets/bunny-1.png" alt="Kelinci lucu" class="bunny-static-img">
         </div>
 
-        <div class="pill-tag">✦ Our Little World ✦</div>
+        <div class="pill-tag">Our Little World</div>
         <h1>Our Little World</h1>
-        <p class="subtitle">A little place for our memories ♡</p>
+        <p class="subtitle">A little place for our memories</p>
 
         <form id="loginForm">
             <label for="username">Username</label>
@@ -58,43 +57,50 @@
 
             <button type="submit" class="iphone-bubble-btn">
                 <span class="btn-gloss" aria-hidden="true"></span>
-                <span class="btn-label">Login ♡</span>
+                <span class="btn-label">Login</span>
             </button>
 
             <p id="loginMessage"></p>
         </form>
 
-        <p class="footer">Made with love and memories ✿</p>
-    </main>
+        <p class="footer">Made with love and memories</p>
+    </div>
 
     <script src="js/auth.js"></script>
     <script>
         (function () {
-            const card = document.getElementById("loginCard");
-            const passInput = document.getElementById("password");
-            const peekBtn = document.getElementById("peekPasswordBtn");
-            const msgEl = document.getElementById("loginMessage");
+            function initLoginPage() {
+                var card = document.getElementById("loginCard");
+                var passInput = document.getElementById("password");
+                var peekBtn = document.getElementById("peekPasswordBtn");
+                var msgEl = document.getElementById("loginMessage");
 
-            if (peekBtn && passInput) {
-                peekBtn.addEventListener("click", function () {
-                    const isHidden = passInput.type === "password";
-                    passInput.type = isHidden ? "text" : "password";
-                    peekBtn.textContent = isHidden ? "🙈" : "👁";
-                    peekBtn.classList.toggle("is-active", isHidden);
-                });
+                if (peekBtn && passInput) {
+                    peekBtn.addEventListener("click", function () {
+                        var isHidden = passInput.type === "password";
+                        passInput.type = isHidden ? "text" : "password";
+                        peekBtn.textContent = isHidden ? "🙈" : "👁";
+                    });
+                }
+
+                if (msgEl && card && typeof MutationObserver !== "undefined") {
+                    var observer = new MutationObserver(function () {
+                        var txt = (msgEl.textContent || "").trim();
+                        if (!txt) return;
+                        if (/salah|gagal|keliru|invalid|error|tidak/i.test(txt)) {
+                            card.classList.remove("shake");
+                            void card.offsetWidth;
+                            card.classList.add("shake");
+                        }
+                    });
+                    observer.observe(msgEl, { childList: true, characterData: true, subtree: true });
+                }
             }
 
-            if (msgEl && card && typeof MutationObserver !== "undefined") {
-                const observer = new MutationObserver(function () {
-                    const txt = msgEl.textContent.trim();
-                    if (!txt) return;
-                    if (/salah|gagal|keliru|invalid|error|tidak/i.test(txt)) {
-                        card.classList.remove("shake");
-                        void card.offsetWidth;
-                        card.classList.add("shake");
-                    }
-                });
-                observer.observe(msgEl, { childList: true, characterData: true, subtree: true });
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initLoginPage);
+            } else {
+                initLoginPage();
             }
         })();
     </script>
