@@ -137,14 +137,15 @@
                     [16, 27, 10]
                 ];
 
-                petals.forEach(function (p) {
+                for (var i = 0; i < petals.length; i++) {
+                    var p = petals[i];
                     var c = document.createElementNS(svgNS, "circle");
                     c.setAttribute("cx", p[0]);
                     c.setAttribute("cy", p[1]);
                     c.setAttribute("r", p[2]);
                     c.setAttribute("fill", col.petal);
                     svg.appendChild(c);
-                });
+                }
 
                 var center = document.createElementNS(svgNS, "circle");
                 center.setAttribute("cx", "32");
@@ -188,9 +189,9 @@
                         { left: "56%", top: "92%", size: 28, dur: "5.0s", delay: "-2.8s" }
                     ];
 
-                    flowers.forEach(function (item, idx) {
-                        flowersBg.appendChild(createFlowerElement(item, idx));
-                    });
+                    for (var idx = 0; idx < flowers.length; idx++) {
+                        flowersBg.appendChild(createFlowerElement(flowers[idx], idx));
+                    }
                 }
 
                 if (peekBtn && passInput) {
