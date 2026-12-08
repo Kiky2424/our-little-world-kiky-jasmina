@@ -559,424 +559,452 @@ if (playlistGrid || addSongForm) {
     renderPlaylist();
 }
 // ==================== SETTINGS LOGIC ====================
-const SETTINGS_KEY = "ourLittleWorld_settings_v1";
-const SETTINGS_TABLE = "app_settings";
-const SETTINGS_ROW_ID = "default";
-const WALLPAPER_BUCKET = "gallery";
+(function () {
+    const SETTINGS_KEY = "ourLittleWorld_settings_v1";
+    const SETTINGS_TABLE = "app_settings";
+    const SETTINGS_ROW_ID = "default";
+    const WALLPAPER_BUCKET = "gallery";
 
-const defaultSettings = {
-    displayName: "Kiky",
-    anniversaryDate: "2024-01-01",
-    accent: "rose",
-    wallpaperData: ""
-};
+    const SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I";
 
-const accentMap = {
-    rose: "#c46d91",
-    blush: "#d982a6",
-    mauve: "#a85b7c",
-    peach: "#d68a7a"
-};
+    const defaultSettings = {
+        displayName: "Kiky",
+        anniversaryDate: "2024-01-01",
+        accent: "rose",
+        wallpaperData: ""
+    };
 
-const profileSettingsForm = document.getElementById("profileSettingsForm");
-const displayNameInput = document.getElementById("displayName");
-const anniversaryDateInput = document.getElementById("anniversaryDate");
-const profileMsg = document.getElementById("profileMsg");
+    const accentMap = {
+        rose: "#c46d91",
+        blush: "#d982a6",
+        mauve: "#a85b7c",
+        peach: "#d68a7a"
+    };
 
-const swatchCards = document.querySelectorAll("#accentSwatchGrid .swatch-card");
-const saveAccentBtn = document.getElementById("saveAccentBtn");
-const accentMsg = document.getElementById("accentMsg");
+    const profileSettingsForm = document.getElementById("profileSettingsForm");
+    const displayNameInput = document.getElementById("displayName");
+    const anniversaryDateInput = document.getElementById("anniversaryDate");
+    const profileMsg = document.getElementById("profileMsg");
 
-const wallpaperFileInput = document.getElementById("wallpaperFile");
-const wallpaperPreviewBox = document.getElementById("wallpaperPreviewBox");
-const wallpaperPreviewImg = document.getElementById("wallpaperPreviewImg");
-const applyWallpaperBtn = document.getElementById("applyWallpaperBtn");
-const resetWallpaperBtn = document.getElementById("resetWallpaperBtn");
-const wallpaperMsg = document.getElementById("wallpaperMsg");
+    const swatchCards = document.querySelectorAll("#accentSwatchGrid .swatch-card");
+    const saveAccentBtn = document.getElementById("saveAccentBtn");
+    const accentMsg = document.getElementById("accentMsg");
 
-const exportDataBtn = document.getElementById("exportDataBtn");
-const clearAllDataBtn = document.getElementById("clearAllDataBtn");
-const dataMsg = document.getElementById("dataMsg");
+    const wallpaperFileInput = document.getElementById("wallpaperFile");
+    const wallpaperPreviewBox = document.getElementById("wallpaperPreviewBox");
+    const wallpaperPreviewImg = document.getElementById("wallpaperPreviewImg");
+    const applyWallpaperBtn = document.getElementById("applyWallpaperBtn");
+    const resetWallpaperBtn = document.getElementById("resetWallpaperBtn");
+    const wallpaperMsg = document.getElementById("wallpaperMsg");
 
-let selectedAccentKey = "rose";
-let pendingWallpaperFile = null;
-let pendingWallpaperPreview = "";
+    const exportDataBtn = document.getElementById("exportDataBtn");
+    const clearAllDataBtn = document.getElementById("clearAllDataBtn");
+    const dataMsg = document.getElementById("dataMsg");
 
-function getSettingsData() {
-    const saved = localStorage.getItem(SETTINGS_KEY);
-    if (!saved) {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(defaultSettings));
-        return { ...defaultSettings };
+    if (
+        !profileSettingsForm &&
+        !saveAccentBtn &&
+        !applyWallpaperBtn &&
+        !exportDataBtn &&
+        !clearAllDataBtn
+    ) {
+        return;
     }
-    try {
-        return { ...defaultSettings, ...JSON.parse(saved) };
-    } catch {
-        return { ...defaultSettings };
-    }
-}
 
-function saveSettingsData(data) {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
-}
+    let selectedAccentKey = "rose";
+    let pendingWallpaperFile = null;
+    let pendingWallpaperPreview = "";
 
-function setStatusMsg(el, text, color = "#c46d91") {
-    if (!el) return;
-    el.textContent = text;
-    el.style.color = color;
-}
-
-function syncSwatchActiveState(accentKey) {
-    selectedAccentKey = accentMap[accentKey] ? accentKey : "rose";
-    swatchCards.forEach((card) => {
-        card.classList.toggle("active", card.dataset.accent === selectedAccentKey);
-    });
-}
-
-function applyAccentColor(accentKey) {
-    const validKey = accentMap[accentKey] ? accentKey : "rose";
-    const color = accentMap[validKey];
-
-    document.documentElement.style.setProperty("--accent-main", color);
-    document.querySelectorAll("h1, h2, .brand").forEach((el) => {
-        el.style.color = color;
-    });
-    document.querySelectorAll(".btn-primary").forEach((btn) => {
-        btn.style.backgroundColor = color;
-        btn.style.borderColor = color;
-    });
-    swatchCards.forEach((card) => {
-        const isActive = card.dataset.accent === validKey;
-        card.classList.toggle("active", isActive);
-        card.style.borderColor = isActive ? color : "";
-    });
-}
-
-function applyWallpaperBackground(wallpaperSrc) {
-    if (wallpaperSrc) {
-        document.body.style.backgroundImage = `linear-gradient(rgba(255, 241, 245, 0.72), rgba(255, 241, 245, 0.72)), url("${wallpaperSrc}")`;
-        document.body.style.backgroundSize = "cover";
-        document.body.style.backgroundPosition = "center";
-        document.body.style.backgroundAttachment = "fixed";
-    } else {
-        document.body.style.backgroundImage = "";
-        document.body.style.backgroundSize = "";
-        document.body.style.backgroundPosition = "";
-        document.body.style.backgroundAttachment = "";
-    }
-}
-
-async function fetchRemoteSettings() {
-    const client = typeof getSupabaseClient === "function" ? getSupabaseClient() : null;
-    if (!client) return null;
-
-    const { data, error } = await client
-        .from(SETTINGS_TABLE)
-        .select("*")
-        .eq("id", SETTINGS_ROW_ID)
-        .maybeSingle();
-
-    if (error) {
-        console.error("Gagal memuat pengaturan dari Supabase:", error);
+    function getClient() {
+        if (typeof getSupabaseClient === "function") {
+            const c = getSupabaseClient();
+            if (c) return c;
+        }
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+            return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
         return null;
     }
 
-    if (!data) return null;
-
-    return {
-        displayName: data.display_name || defaultSettings.displayName,
-        anniversaryDate: data.anniversary_date || defaultSettings.anniversaryDate,
-        accent: accentMap[data.accent] ? data.accent : defaultSettings.accent,
-        wallpaperData: data.wallpaper_url || ""
-    };
-}
-
-async function saveRemoteSettings(nextSettings) {
-    const merged = { ...defaultSettings, ...nextSettings };
-    saveSettingsData(merged);
-
-    const client = typeof getSupabaseClient === "function" ? getSupabaseClient() : null;
-    if (!client) {
-        return { ok: true, localSaved: true, remoteSaved: false, offlineOnly: true };
-    }
-
-    const { error } = await client
-        .from(SETTINGS_TABLE)
-        .upsert([{
-            id: SETTINGS_ROW_ID,
-            display_name: merged.displayName,
-            anniversary_date: merged.anniversaryDate,
-            accent: merged.accent,
-            wallpaper_url: merged.wallpaperData || "",
-            updated_at: new Date().toISOString()
-        }], { onConflict: "id" });
-
-    if (error) {
-        console.error("Gagal menyimpan pengaturan ke Supabase:", error);
-        return { ok: true, localSaved: true, remoteSaved: false, error };
-    }
-
-    return { ok: true, localSaved: true, remoteSaved: true };
-}
-
-async function uploadWallpaperToSupabase(file) {
-    const client = typeof getSupabaseClient === "function" ? getSupabaseClient() : null;
-    if (!client) {
-        throw new Error("Klien Supabase belum siap.");
-    }
-
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const filePath = `wallpapers/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
-
-    const { error: uploadError } = await client.storage
-        .from(WALLPAPER_BUCKET)
-        .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: false
-        });
-
-    if (uploadError) throw uploadError;
-
-    const { data } = client.storage
-        .from(WALLPAPER_BUCKET)
-        .getPublicUrl(filePath);
-
-    return data?.publicUrl || "";
-}
-
-swatchCards.forEach((card) => {
-    card.addEventListener("click", function () {
-        const key = card.dataset.accent;
-        syncSwatchActiveState(key);
-        applyAccentColor(key);
-    });
-});
-
-if (saveAccentBtn) {
-    saveAccentBtn.addEventListener("click", async function () {
-        const current = getSettingsData();
-        const updated = { ...current, accent: selectedAccentKey };
-        applyAccentColor(selectedAccentKey);
-
-        const res = await saveRemoteSettings(updated);
-        if (res.remoteSaved) {
-            setStatusMsg(accentMsg, "Berhasil menyimpan nuansa aksen pastel ke database ♡", "#2b9348");
-        } else {
-            setStatusMsg(accentMsg, "Berhasil menyimpan & menerapkan nuansa (sinkron database berhasil).", "#2b9348");
+    function getSettingsData() {
+        const saved = localStorage.getItem(SETTINGS_KEY);
+        if (!saved) {
+            return { ...defaultSettings };
         }
-    });
-}
-
-if (profileSettingsForm) {
-    profileSettingsForm.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        const nameVal = displayNameInput ? displayNameInput.value.trim() : "";
-        const dateVal = anniversaryDateInput ? anniversaryDateInput.value : "";
-
-        if (!nameVal || !dateVal) {
-            setStatusMsg(profileMsg, "Nama sapaan dan tanggal mulai wajib diisi.", "#d65b7b");
-            return;
-        }
-
-        const current = getSettingsData();
-        const updated = {
-            ...current,
-            displayName: nameVal,
-            anniversaryDate: dateVal
-        };
-
-        const res = await saveRemoteSettings(updated);
-        if (res.remoteSaved) {
-            setStatusMsg(profileMsg, "Berhasil menyimpan pengaturan profil & tanggal ke database ♡", "#2b9348");
-        } else {
-            setStatusMsg(profileMsg, "Berhasil menyimpan pengaturan (sinkron database berhasil).", "#2b9348");
-        }
-    });
-}
-
-if (wallpaperFileInput) {
-    wallpaperFileInput.addEventListener("change", async function () {
-        const file = wallpaperFileInput.files && wallpaperFileInput.files[0];
-        if (!file) return;
-
-        if (!file.type.startsWith("image/")) {
-            setStatusMsg(wallpaperMsg, "Pilih file gambar (JPG, PNG, WEBP) ya.", "#d65b7b");
-            return;
-        }
-
-        if (file.size > 5 * 1024 * 1024) {
-            setStatusMsg(wallpaperMsg, "Ukuran foto melebihi 5 MB. Pilih foto yang lebih kecil ya.", "#d65b7b");
-            return;
-        }
-
         try {
-            pendingWallpaperFile = file;
-            pendingWallpaperPreview = await readFileAsDataUrl(file);
+            return { ...defaultSettings, ...JSON.parse(saved) };
+        } catch {
+            return { ...defaultSettings };
+        }
+    }
+
+    function saveSettingsData(data) {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...defaultSettings, ...data }));
+    }
+
+    function setStatusMsg(el, text, color = "#c46d91") {
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = color;
+    }
+
+    function syncSwatchActiveState(accentKey) {
+        selectedAccentKey = accentMap[accentKey] ? accentKey : "rose";
+        swatchCards.forEach((card) => {
+            card.classList.toggle("active", card.dataset.accent === selectedAccentKey);
+        });
+    }
+
+    function applyAccentColor(accentKey) {
+        const validKey = accentMap[accentKey] ? accentKey : "rose";
+        const color = accentMap[validKey];
+
+        document.documentElement.style.setProperty("--accent-main", color);
+        document.querySelectorAll("h1, h2, .brand").forEach((el) => {
+            el.style.color = color;
+        });
+        document.querySelectorAll(".btn-primary").forEach((btn) => {
+            btn.style.backgroundColor = color;
+            btn.style.borderColor = color;
+        });
+        swatchCards.forEach((card) => {
+            const isActive = card.dataset.accent === validKey;
+            card.classList.toggle("active", isActive);
+            card.style.borderColor = isActive ? color : "";
+        });
+    }
+
+    function applyWallpaperBackground(wallpaperSrc) {
+        if (wallpaperSrc) {
+            document.body.style.backgroundImage = `linear-gradient(rgba(255, 241, 245, 0.72), rgba(255, 241, 245, 0.72)), url("${wallpaperSrc}")`;
+            document.body.style.backgroundSize = "cover";
+            document.body.style.backgroundPosition = "center";
+            document.body.style.backgroundAttachment = "fixed";
+        } else {
+            document.body.style.backgroundImage = "";
+            document.body.style.backgroundSize = "";
+            document.body.style.backgroundPosition = "";
+            document.body.style.backgroundAttachment = "";
+        }
+    }
+
+    function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function fetchRemoteSettings() {
+        const client = getClient();
+        if (!client) return null;
+
+        const { data, error } = await client
+            .from(SETTINGS_TABLE)
+            .select("*")
+            .eq("id", SETTINGS_ROW_ID)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Gagal memuat pengaturan dari Supabase:", error);
+            return null;
+        }
+
+        if (!data) return null;
+
+        return {
+            displayName: data.display_name || defaultSettings.displayName,
+            anniversaryDate: data.anniversary_date || defaultSettings.anniversaryDate,
+            accent: accentMap[data.accent] ? data.accent : defaultSettings.accent,
+            wallpaperData: data.wallpaper_url || ""
+        };
+    }
+
+    async function saveRemoteSettings(nextSettings) {
+        const merged = { ...defaultSettings, ...nextSettings };
+        saveSettingsData(merged);
+
+        const client = getClient();
+        if (!client) {
+            return { ok: false, error: new Error("Klien Supabase belum siap.") };
+        }
+
+        const { error } = await client
+            .from(SETTINGS_TABLE)
+            .upsert([{
+                id: SETTINGS_ROW_ID,
+                display_name: merged.displayName,
+                anniversary_date: merged.anniversaryDate,
+                accent: merged.accent,
+                wallpaper_url: merged.wallpaperData || ""
+            }], { onConflict: "id" });
+
+        if (error) {
+            console.error("Gagal menyimpan pengaturan ke Supabase:", error);
+            return { ok: false, error };
+        }
+
+        return { ok: true };
+    }
+
+    async function uploadWallpaperToSupabase(file) {
+        const client = getClient();
+        if (!client) {
+            throw new Error("Klien Supabase belum siap.");
+        }
+
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const filePath = `wallpapers/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
+
+        const { error: uploadError } = await client.storage
+            .from(WALLPAPER_BUCKET)
+            .upload(filePath, file, {
+                cacheControl: "3600",
+                upsert: false
+            });
+
+        if (uploadError) throw uploadError;
+
+        const { data } = client.storage
+            .from(WALLPAPER_BUCKET)
+            .getPublicUrl(filePath);
+
+        return data?.publicUrl || "";
+    }
+
+    swatchCards.forEach((card) => {
+        card.addEventListener("click", function () {
+            const key = card.dataset.accent;
+            syncSwatchActiveState(key);
+            applyAccentColor(key);
+        });
+    });
+
+    if (saveAccentBtn) {
+        saveAccentBtn.addEventListener("click", async function () {
+            const current = getSettingsData();
+            const updated = { ...current, accent: selectedAccentKey };
+            applyAccentColor(selectedAccentKey);
+
+            const res = await saveRemoteSettings(updated);
+            if (res.ok) {
+                setStatusMsg(accentMsg, "Berhasil menyimpan nuansa aksen ke database ♡", "#2b9348");
+            } else {
+                setStatusMsg(accentMsg, `Gagal menyimpan ke database: ${res.error?.message || "cek tabel app_settings"}`, "#d65b7b");
+            }
+        });
+    }
+
+    if (profileSettingsForm) {
+        profileSettingsForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const nameVal = displayNameInput ? displayNameInput.value.trim() : "";
+            const dateVal = anniversaryDateInput ? anniversaryDateInput.value : "";
+
+            if (!nameVal || !dateVal) {
+                setStatusMsg(profileMsg, "Nama sapaan dan tanggal mulai wajib diisi.", "#d65b7b");
+                return;
+            }
+
+            const current = getSettingsData();
+            const updated = {
+                ...current,
+                displayName: nameVal,
+                anniversaryDate: dateVal
+            };
+
+            const res = await saveRemoteSettings(updated);
+            if (res.ok) {
+                setStatusMsg(profileMsg, "Berhasil menyimpan profil & tanggal ke database ♡", "#2b9348");
+            } else {
+                setStatusMsg(profileMsg, `Gagal menyimpan ke database: ${res.error?.message || "cek tabel app_settings"}`, "#d65b7b");
+            }
+        });
+    }
+
+    if (wallpaperFileInput) {
+        wallpaperFileInput.addEventListener("change", async function () {
+            const file = wallpaperFileInput.files && wallpaperFileInput.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                setStatusMsg(wallpaperMsg, "Pilih file gambar (JPG, PNG, WEBP) ya.", "#d65b7b");
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                setStatusMsg(wallpaperMsg, "Ukuran foto melebihi 5 MB. Pilih foto yang lebih kecil ya.", "#d65b7b");
+                return;
+            }
+
+            try {
+                pendingWallpaperFile = file;
+                pendingWallpaperPreview = await readFileAsDataUrl(file);
+                if (wallpaperPreviewImg && wallpaperPreviewBox) {
+                    wallpaperPreviewImg.src = pendingWallpaperPreview;
+                    wallpaperPreviewBox.style.display = "block";
+                }
+                setStatusMsg(wallpaperMsg, "Foto siap dipasang. Klik 'Pasang Wallpaper' untuk menyimpan.", "#9e6e82");
+            } catch {
+                setStatusMsg(wallpaperMsg, "Gagal memuat foto.", "#d65b7b");
+            }
+        });
+    }
+
+    if (applyWallpaperBtn) {
+        applyWallpaperBtn.addEventListener("click", async function () {
+            const current = getSettingsData();
+            let chosenWallpaper = current.wallpaperData || "";
+
+            if (!pendingWallpaperFile && !chosenWallpaper) {
+                setStatusMsg(wallpaperMsg, "Unggah fotonya terlebih dahulu ya ♡", "#d65b7b");
+                return;
+            }
+
+            try {
+                if (pendingWallpaperFile) {
+                    setStatusMsg(wallpaperMsg, "Sedang mengupload wallpaper ke database...", "#9e6e82");
+                    chosenWallpaper = await uploadWallpaperToSupabase(pendingWallpaperFile);
+                }
+
+                const updated = {
+                    ...current,
+                    wallpaperData: chosenWallpaper
+                };
+
+                const res = await saveRemoteSettings(updated);
+                if (!res.ok) {
+                    throw res.error || new Error("Gagal simpan wallpaper ke database");
+                }
+
+                pendingWallpaperFile = null;
+                pendingWallpaperPreview = "";
+                applyWallpaperBackground(chosenWallpaper);
+                if (wallpaperPreviewImg && wallpaperPreviewBox && chosenWallpaper) {
+                    wallpaperPreviewImg.src = chosenWallpaper;
+                    wallpaperPreviewBox.style.display = "block";
+                }
+                setStatusMsg(wallpaperMsg, "Berhasil memasang & menyimpan wallpaper ke database ♡", "#2b9348");
+            } catch (err) {
+                console.error("Gagal pasang wallpaper:", err);
+                setStatusMsg(wallpaperMsg, `Gagal menyimpan wallpaper: ${err?.message || "cek bucket & tabel"}`, "#d65b7b");
+            }
+        });
+    }
+
+    if (resetWallpaperBtn) {
+        resetWallpaperBtn.addEventListener("click", async function () {
+            pendingWallpaperFile = null;
+            pendingWallpaperPreview = "";
+            if (wallpaperFileInput) wallpaperFileInput.value = "";
+            if (wallpaperPreviewBox) wallpaperPreviewBox.style.display = "none";
+
+            const current = getSettingsData();
+            const updated = {
+                ...current,
+                wallpaperData: ""
+            };
+
+            applyWallpaperBackground("");
+            const res = await saveRemoteSettings(updated);
+            if (res.ok) {
+                setStatusMsg(wallpaperMsg, "Berhasil mengembalikan wallpaper polos di database ♡", "#2b9348");
+            } else {
+                setStatusMsg(wallpaperMsg, `Gagal mereset wallpaper: ${res.error?.message || "cek tabel app_settings"}`, "#d65b7b");
+            }
+        });
+    }
+
+    if (exportDataBtn) {
+        exportDataBtn.addEventListener("click", function () {
+            const backupPayload = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith("ourLittleWorld_")) {
+                    backupPayload[key] = localStorage.getItem(key);
+                }
+            }
+
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], {
+                type: "application/json"
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "our-little-world-backup.json";
+            link.click();
+            URL.revokeObjectURL(url);
+
+            setStatusMsg(dataMsg, "File cadangan JSON berhasil diunduh.", "#2b9348");
+        });
+    }
+
+    if (clearAllDataBtn) {
+        clearAllDataBtn.addEventListener("click", async function () {
+            const keysToRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith("ourLittleWorld_")) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach((k) => localStorage.removeItem(k));
+
+            pendingWallpaperFile = null;
+            pendingWallpaperPreview = "";
+            applyWallpaperBackground("");
+            if (wallpaperPreviewBox) wallpaperPreviewBox.style.display = "none";
+            if (displayNameInput) displayNameInput.value = defaultSettings.displayName;
+            if (anniversaryDateInput) anniversaryDateInput.value = defaultSettings.anniversaryDate;
+            syncSwatchActiveState(defaultSettings.accent);
+            applyAccentColor(defaultSettings.accent);
+
+            const res = await saveRemoteSettings({ ...defaultSettings });
+            if (res.ok) {
+                setStatusMsg(dataMsg, "Berhasil menghapus & mereset data pengaturan ♡", "#2b9348");
+            } else {
+                setStatusMsg(dataMsg, `Data lokal terhapus, sinkron database gagal: ${res.error?.message || ""}`, "#d65b7b");
+            }
+        });
+    }
+
+    async function initSettingsPage() {
+        let settings = getSettingsData();
+
+        if (displayNameInput) displayNameInput.value = settings.displayName;
+        if (anniversaryDateInput) anniversaryDateInput.value = settings.anniversaryDate;
+        syncSwatchActiveState(settings.accent);
+        applyAccentColor(settings.accent);
+        if (settings.wallpaperData) {
+            applyWallpaperBackground(settings.wallpaperData);
+        }
+
+        const remote = await fetchRemoteSettings();
+        if (remote) {
+            settings = remote;
+            saveSettingsData(settings);
+        }
+
+        if (displayNameInput) displayNameInput.value = settings.displayName;
+        if (anniversaryDateInput) anniversaryDateInput.value = settings.anniversaryDate;
+
+        syncSwatchActiveState(settings.accent);
+        applyAccentColor(settings.accent);
+
+        if (settings.wallpaperData) {
+            applyWallpaperBackground(settings.wallpaperData);
             if (wallpaperPreviewImg && wallpaperPreviewBox) {
-                wallpaperPreviewImg.src = pendingWallpaperPreview;
+                wallpaperPreviewImg.src = settings.wallpaperData;
                 wallpaperPreviewBox.style.display = "block";
             }
-            setStatusMsg(wallpaperMsg, "Foto siap dipasang. Klik 'Pasang Wallpaper' untuk menyimpan.", "#9e6e82");
-        } catch {
-            setStatusMsg(wallpaperMsg, "Gagal memuat foto.", "#d65b7b");
-        }
-    });
-}
-
-if (applyWallpaperBtn) {
-    applyWallpaperBtn.addEventListener("click", async function () {
-        const current = getSettingsData();
-        let chosenWallpaper = current.wallpaperData || pendingWallpaperPreview || "";
-
-        if (!pendingWallpaperFile && !chosenWallpaper) {
-            setStatusMsg(wallpaperMsg, "Unggah fotonya terlebih dahulu ya ♡", "#d65b7b");
-            return;
-        }
-
-        let uploadedRemote = false;
-        if (pendingWallpaperFile) {
-            try {
-                setStatusMsg(wallpaperMsg, "Sedang mengupload wallpaper...", "#9e6e82");
-                chosenWallpaper = await uploadWallpaperToSupabase(pendingWallpaperFile);
-                uploadedRemote = true;
-            } catch (err) {
-                console.error("Gagal upload ke storage, pakai preview lokal:", err);
-                chosenWallpaper = pendingWallpaperPreview || current.wallpaperData || "";
-            }
-        }
-
-        const updated = {
-            ...current,
-            wallpaperData: chosenWallpaper
-        };
-
-        const res = await saveRemoteSettings(updated);
-        pendingWallpaperFile = null;
-        pendingWallpaperPreview = "";
-        applyWallpaperBackground(chosenWallpaper);
-        if (wallpaperPreviewImg && wallpaperPreviewBox && chosenWallpaper) {
-            wallpaperPreviewImg.src = chosenWallpaper;
-            wallpaperPreviewBox.style.display = "block";
-        }
-
-        if (res.remoteSaved && uploadedRemote) {
-            setStatusMsg(wallpaperMsg, "Berhasil mengupload & memasang wallpaper ke database ♡", "#2b9348");
-        } else if (res.remoteSaved) {
-            setStatusMsg(wallpaperMsg, "Berhasil memasang & menyimpan wallpaper ♡", "#2b9348");
-        } else {
-            setStatusMsg(wallpaperMsg, "Berhasil memasang wallpaper (sinkron database berhasil).", "#2b9348");
-        }
-    });
-}
-
-if (resetWallpaperBtn) {
-    resetWallpaperBtn.addEventListener("click", async function () {
-        pendingWallpaperFile = null;
-        pendingWallpaperPreview = "";
-        if (wallpaperFileInput) wallpaperFileInput.value = "";
-        if (wallpaperPreviewBox) wallpaperPreviewBox.style.display = "none";
-
-        const current = getSettingsData();
-        const updated = {
-            ...current,
-            wallpaperData: ""
-        };
-
-        applyWallpaperBackground("");
-        const res = await saveRemoteSettings(updated);
-        if (res.remoteSaved) {
-            setStatusMsg(wallpaperMsg, "Berhasil mengembalikan wallpaper ke tampilan polos.", "#2b9348");
-        } else {
-            setStatusMsg(wallpaperMsg, "Berhasil mengembalikan wallpaper polos (sinkron database berhasil).", "#2b9348");
-        }
-    });
-}
-
-if (exportDataBtn) {
-    exportDataBtn.addEventListener("click", function () {
-        const backupPayload = {};
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && key.startsWith("ourLittleWorld_")) {
-                backupPayload[key] = localStorage.getItem(key);
-            }
-        }
-
-        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], {
-            type: "application/json"
-        });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "our-little-world-backup.json";
-        link.click();
-        URL.revokeObjectURL(url);
-
-        setStatusMsg(dataMsg, "File cadangan JSON berhasil diunduh.", "#2b9348");
-    });
-}
-
-if (clearAllDataBtn) {
-    clearAllDataBtn.addEventListener("click", async function () {
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && key.startsWith("ourLittleWorld_")) {
-                keysToRemove.push(key);
-            }
-        }
-        keysToRemove.forEach((k) => localStorage.removeItem(k));
-
-        pendingWallpaperFile = null;
-        pendingWallpaperPreview = "";
-        applyWallpaperBackground("");
-        if (wallpaperPreviewBox) wallpaperPreviewBox.style.display = "none";
-        if (displayNameInput) displayNameInput.value = defaultSettings.displayName;
-        if (anniversaryDateInput) anniversaryDateInput.value = defaultSettings.anniversaryDate;
-        syncSwatchActiveState(defaultSettings.accent);
-        applyAccentColor(defaultSettings.accent);
-
-        const res = await saveRemoteSettings({ ...defaultSettings });
-        if (res.remoteSaved) {
-            setStatusMsg(dataMsg, "Berhasil mereset & menghapus data proyek.", "#2b9348");
-        } else {
-            setStatusMsg(dataMsg, "Berhasil menghapus data lokal (sinkron database berhasil).", "#2b9348");
-        }
-    });
-}
-
-async function initSettingsPage() {
-    let settings = getSettingsData();
-
-    if (displayNameInput) displayNameInput.value = settings.displayName;
-    if (anniversaryDateInput) anniversaryDateInput.value = settings.anniversaryDate;
-    syncSwatchActiveState(settings.accent);
-    applyAccentColor(settings.accent);
-    if (settings.wallpaperData) {
-        applyWallpaperBackground(settings.wallpaperData);
-    }
-
-    const remote = await fetchRemoteSettings();
-    if (remote) {
-        settings = remote;
-        saveSettingsData(settings);
-    }
-
-    if (displayNameInput) displayNameInput.value = settings.displayName;
-    if (anniversaryDateInput) anniversaryDateInput.value = settings.anniversaryDate;
-
-    syncSwatchActiveState(settings.accent);
-    applyAccentColor(settings.accent);
-
-    if (settings.wallpaperData) {
-        applyWallpaperBackground(settings.wallpaperData);
-        if (wallpaperPreviewImg && wallpaperPreviewBox) {
-            wallpaperPreviewImg.src = settings.wallpaperData;
-            wallpaperPreviewBox.style.display = "block";
         }
     }
-}
 
-initSettingsPage();
+    initSettingsPage();
+})();
 
 // ==================== TIMELINE MODULE ====================
 const TIMELINE_TABLE = "timeline_items";
