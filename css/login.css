@@ -100,27 +100,20 @@ body {
     }
 }
 
-/* ==================== LOGIN CARD ==================== */
+/* ==================== LOGIN CARD SPLIT LAYOUT ==================== */
 .login-card {
     width: 100%;
-    max-width: 400px;
-    padding: 32px 30px;
-    text-align: center;
-    background: rgba(255, 250, 252, 0.9);
+    max-width: 740px;
+    background: rgba(255, 250, 252, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 2px solid #f8dce7;
-    border-radius: 25px;
-    box-shadow: 0 12px 32px rgba(232, 184, 202, 0.45);
+    border-radius: 26px;
+    box-shadow: 0 14px 36px rgba(232, 184, 202, 0.45);
+    overflow: hidden;
     position: relative;
     z-index: 1;
     animation: cardEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.login-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 38px rgba(220, 145, 173, 0.38);
 }
 
 @keyframes cardEnter {
@@ -145,107 +138,108 @@ body {
     75% { transform: translateX(-4px); }
 }
 
-.login-card.logged-in {
-    transform: scale(1.02);
-    border-color: #e49ab8;
+.login-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    min-height: 430px;
 }
 
-/* ==================== BUNNY MASCOT & HANDS ==================== */
-.bunny-mascot {
+/* ==================== REACTIVE CHARACTER STAGE ==================== */
+.stage-panel {
+    --look-x: 0px;
+    --look-y: 0px;
+    background: linear-gradient(160deg, #ffe6f0 0%, #ffd4e5 100%);
+    padding: 22px 18px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 8px;
+    justify-content: space-between;
+    position: relative;
 }
 
-.bunny-mascot svg {
-    animation: bunnyFloat 2.8s ease-in-out infinite;
+.stage-badge {
+    font-size: 13px;
+    font-weight: 600;
+    color: #9e5674;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 5px 12px;
+    border-radius: 999px;
+    transition: all 0.25s ease;
+}
+
+.stage-svg {
+    width: 100%;
+    max-width: 230px;
+    height: auto;
     overflow: visible;
 }
 
-@keyframes bunnyFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
-}
-
-.bunny-ear-l {
-    transform-origin: 50px 50px;
-    animation: earTiltL 3.8s ease-in-out infinite;
-}
-
-.bunny-ear-r {
-    transform-origin: 86px 50px;
-    animation: earTiltR 3.8s ease-in-out infinite;
-}
-
-@keyframes earTiltL {
-    0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(-4deg); }
-}
-
-@keyframes earTiltR {
-    0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(5deg); }
-}
-
-.bunny-pupils {
-    transition: transform 0.16s ease-out;
-}
-
-/* Posisi awal tangan di bawah dekat perut/dagu */
-.hand-left,
-.hand-right {
+.char-tall,
+.char-chubby,
+.char-right,
+.char-mini {
     transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.hand-left {
-    transform: translate(0px, 24px) rotate(12deg);
-    transform-origin: 52px 98px;
+.pupils-tall,
+.pupils-chubby,
+.pupils-right,
+.pupils-mini {
+    transform: translate(var(--look-x), var(--look-y));
+    transition: transform 0.14s ease-out;
 }
 
-.hand-right {
-    transform: translate(0px, 24px) rotate(-12deg);
-    transform-origin: 82px 98px;
+/* Saat ngetik username: sedikit condong & melirik */
+.stage-panel.mode-typing .char-tall {
+    transform: translate(2px, -3px) rotate(1.5deg);
+}
+.stage-panel.mode-typing .char-chubby {
+    transform: translate(2px, -2px);
 }
 
-/* Saat fokus/mengetik password: kedua tangan naik menutup mata */
-.bunny-mascot.cover-eyes .hand-left {
-    transform: translate(2px, -2px) rotate(-8deg);
+/* Saat isi password: menunduk/memalingkan wajah sopan */
+.stage-panel.mode-password .char-tall {
+    transform: translate(-3px, 9px) rotate(-4deg);
+}
+.stage-panel.mode-password .char-chubby {
+    transform: translate(-2px, 7px) rotate(-3deg);
+}
+.stage-panel.mode-password .char-right {
+    transform: translate(2px, 6px) rotate(3deg);
 }
 
-.bunny-mascot.cover-eyes .hand-right {
-    transform: translate(-2px, -2px) rotate(8deg);
+/* Saat password dibuka: melongok ke kanan untuk mengintip */
+.stage-panel.mode-peeking .char-tall {
+    transform: translate(6px, -2px) rotate(3deg);
+}
+.stage-panel.mode-peeking .char-chubby {
+    transform: translate(5px, -1px);
+}
+.stage-panel.mode-peeking .char-right {
+    transform: translate(4px, -3px) rotate(2deg);
+}
+.stage-panel.mode-peeking .char-mini {
+    transform: translate(5px, -4px) scale(1.06);
 }
 
-/* Saat tombol lihat password ditekan: buka tangan sedikit supaya kelihatan ngintip */
-.bunny-mascot.peek-eyes .hand-left {
-    transform: translate(-1px, 7px) rotate(-2deg);
+/* ==================== FORM PANEL ==================== */
+.form-panel {
+    padding: 32px 28px;
+    text-align: center;
+    background: #fffafc;
 }
 
-.bunny-mascot.peek-eyes .hand-right {
-    transform: translate(7px, 12px) rotate(22deg);
-}
-
-.decoration {
-    font-size: 14px;
-    font-weight: 500;
-    color: #c46d91;
-    margin-top: 2px;
-    transition: all 0.2s ease;
-}
-
-/* ==================== TEXT & FORM ==================== */
 h1 {
     font-family: 'Playfair Display', serif;
-    font-size: 30px;
+    font-size: 28px;
     color: #c46d91;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .subtitle {
     font-size: 13px;
     color: #9c6a80;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 form {
@@ -254,14 +248,14 @@ form {
 
 label {
     display: block;
-    margin: 14px 0 7px;
+    margin: 12px 0 6px;
     font-size: 14px;
     font-weight: 500;
 }
 
 input {
     width: 100%;
-    padding: 13px;
+    padding: 12px 13px;
     border: 1px solid #edc6d5;
     border-radius: 12px;
     outline: none;
@@ -313,7 +307,7 @@ input:focus {
 
 .submit-btn {
     width: 100%;
-    margin-top: 24px;
+    margin-top: 22px;
     padding: 13px;
     border: none;
     border-radius: 12px;
@@ -339,27 +333,39 @@ input:focus {
 }
 
 #loginMessage {
-    margin-top: 15px;
+    margin-top: 14px;
     min-height: 20px;
     text-align: center;
     font-size: 13px;
     font-weight: 500;
-    transition: opacity 0.2s ease;
 }
 
 .footer {
-    margin-top: 24px;
+    margin-top: 20px;
     font-size: 12px;
     color: #b58a9c;
 }
 
-@media (max-width: 440px) {
+@media (max-width: 660px) {
     .login-card {
-        padding: 28px 22px;
-        border-radius: 22px;
+        max-width: 410px;
     }
 
-    h1 {
-        font-size: 26px;
+    .login-grid {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+
+    .stage-panel {
+        padding: 16px;
+        gap: 8px;
+    }
+
+    .stage-svg {
+        max-width: 175px;
+    }
+
+    .form-panel {
+        padding: 24px 20px;
     }
 }
