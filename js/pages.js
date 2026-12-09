@@ -1006,9 +1006,14 @@ if (playlistGrid || addSongForm) {
     initSettingsPage();
 })();
 
-// ==================== TIMELINE MODULE ====================
+
+
+
 const TIMELINE_TABLE = "timeline_items";
 const TIMELINE_BUCKET = "gallery";
+
+const TIMELINE_SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
+const TIMELINE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I";
 
 var categoryMeta = {
     coffee: {
@@ -1026,6 +1031,16 @@ var categoryMeta = {
 };
 
 var timelineCache = [];
+let _timelineFallbackClient = null;
+
+function escapeTimelineHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
 function getSupabaseClient() {
     if (typeof supabaseClient !== "undefined" && supabaseClient && typeof supabaseClient.from === "function") {
@@ -1041,6 +1056,15 @@ function getSupabaseClient() {
         }
         if (window.supabase && typeof window.supabase.from === "function") {
             return window.supabase;
+        }
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+            if (!_timelineFallbackClient) {
+                _timelineFallbackClient = window.supabase.createClient(
+                    TIMELINE_SUPABASE_URL,
+                    TIMELINE_SUPABASE_ANON_KEY
+                );
+            }
+            return _timelineFallbackClient;
         }
     }
     return null;
@@ -1189,26 +1213,26 @@ async function renderTimeline() {
         const photoUrl = item.photoSrc || meta.defaultPhoto;
 
         return `
-            <article class="form-card timeline-item" data-id="${escapeHtml(String(item.id))}">
+            <article class="form-card timeline-item" data-id="${escapeTimelineHtml(String(item.id))}">
                 <div class="timeline-top">
-                    <span class="timeline-badge">#${idx + 1} · ${escapeHtml(meta.label)}</span>
-                    <span class="timeline-date">${escapeHtml(formatTimelineDate(item.date))}</span>
+                    <span class="timeline-badge">#${idx + 1} · ${escapeTimelineHtml(meta.label)}</span>
+                    <span class="timeline-date">${escapeTimelineHtml(formatTimelineDate(item.date))}</span>
                 </div>
 
-                <h3 class="timeline-title">${escapeHtml(item.place)}</h3>
+                <h3 class="timeline-title">${escapeTimelineHtml(item.place)}</h3>
 
                 <div class="timeline-photo-wrap">
                     <img
                         class="timeline-photo"
-                        src="${photoUrl}"
-                        alt="${escapeHtml(item.place)}"
+                        src="${escapeTimelineHtml(photoUrl)}"
+                        alt="${escapeTimelineHtml(item.place)}"
                         loading="lazy"
-                        onclick="openTimelinePhotoModal('${escapeHtml(String(item.id))}')"
+                        onclick="openTimelinePhotoModal('${escapeTimelineHtml(String(item.id))}')"
                     >
                 </div>
 
                 <div class="form-actions">
-                    <button type="button" class="btn-delete" onclick="deleteTimelineItem('${escapeHtml(String(item.id))}')">Hapus</button>
+                    <button type="button" class="btn-delete" onclick="deleteTimelineItem('${escapeTimelineHtml(String(item.id))}')">Hapus</button>
                 </div>
             </article>
         `;
@@ -1217,6 +1241,10 @@ async function renderTimeline() {
 
 async function uploadTimelinePhoto(file) {
     const client = getSupabaseClient();
+    if (!client) {
+        throw new Error("Klien Supabase belum siap.");
+    }
+
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
     const filePath = `timeline/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
 
@@ -1307,6 +1335,10 @@ function initTimelineModule() {
                     return;
                 }
                 try {
+                    if (msgEl) {
+                        msgEl.textContent = "Mengupload foto...";
+                        msgEl.style.color = "#9e6e82";
+                    }
                     photoUrl = await uploadTimelinePhoto(file);
                 } catch (err) {
                     console.error("Gagal upload foto timeline:", err);
@@ -1318,21 +1350,21 @@ function initTimelineModule() {
                 }
             }
 
+            const payload = {
+                place,
+                event_date: date,
+                category,
+                photo_url: photoUrl
+            };
+
             const { error: insertError } = await client
                 .from(TIMELINE_TABLE)
-                .insert([{
-                    id: Date.now(),
-                    title: place,
-                    place,
-                    event_date: date,
-                    category,
-                    photo_url: photoUrl
-                }]);
+                .insert([payload]);
 
             if (insertError) {
                 console.error("Gagal simpan item timeline:", insertError);
                 if (msgEl) {
-                    msgEl.textContent = "Gagal simpan: " + (insertError.message || "cek kolom tabel");
+                    msgEl.textContent = "Gagal simpan: " + (insertError.message || "cek kolom tabel timeline_items");
                     msgEl.style.color = "#d65b7b";
                 }
                 return;
@@ -1369,7 +1401,6 @@ if (typeof document !== "undefined") {
         initTimelineModule();
     }
 }
-
 
 
 // ==================== WISHLIST LOGIC ====================
