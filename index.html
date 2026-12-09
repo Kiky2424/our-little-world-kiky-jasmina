@@ -98,10 +98,9 @@
             </button>
 
             <div class="guest-divider"><span>atau</span></div>
-            <button type="button" id="guestLoginBtn" class="btn-guest" onclick="enterAsGuest('pages/guest.html')">
-                👀 Masuk sebagai Tamu
-            </button>
-
+           <button type="button" id="guestLoginBtn" class="btn-guest" onclick="sessionStorage.setItem('our_little_world_role','guest'); window.location.href='pages/guest.html';">
+    👀 Masuk sebagai Tamu
+</button>
             <p id="loginMessage"></p>
         </form>
 
