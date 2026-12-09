@@ -1122,11 +1122,10 @@ function getTimelineClientSync() {
         if (window.supabase && typeof window.supabase.from === "function") {
             return window.supabase;
         }
-        if (!window.__timelineSharedClient && window.supabase && typeof window.supabase.createClient === "function") {
-            window.__timelineSharedClient = window.supabase.createClient(
-                TIMELINE_SUPABASE_URL,
-                TIMELINE_SUPABASE_ANON_KEY
-            );
+      if (!window.__timelineSharedClient && window.supabase && typeof window.supabase.createClient === "function") {
+            var _url = (typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "https://icsnxtsacsbdmhkwlqji.supabase.co");
+            var _key = (typeof SUPABASE_ANON_KEY !== "undefined" ? SUPABASE_ANON_KEY : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I");
+            window.__timelineSharedClient = window.supabase.createClient(_url, _key);
         }
         if (window.__timelineSharedClient) {
             return window.__timelineSharedClient;
