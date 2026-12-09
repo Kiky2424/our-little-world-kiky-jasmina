@@ -1689,4 +1689,92 @@ if (wishlistForm) {
     });
 }
 
+
+// ==================== TAMBAHAN MODE TAMU (READ-ONLY) ====================
+var GUEST_ROLE_KEY = "our_little_world_role";
+
+function setGuestMode(enabled) {
+    try {
+        if (enabled) {
+            sessionStorage.setItem(GUEST_ROLE_KEY, "guest");
+        } else {
+            sessionStorage.removeItem(GUEST_ROLE_KEY);
+        }
+    } catch (err) {
+        console.warn("Gagal menyimpan status mode tamu:", err);
+    }
+}
+
+function isGuestMode() {
+    try {
+        var params = new URLSearchParams(window.location.search || "");
+        if (params.get("guest") === "1" || params.get("mode") === "guest") {
+            sessionStorage.setItem(GUEST_ROLE_KEY, "guest");
+            return true;
+        }
+        return sessionStorage.getItem(GUEST_ROLE_KEY) === "guest";
+    } catch (err) {
+        return false;
+    }
+}
+
+function enterAsGuest(redirectUrl) {
+    setGuestMode(true);
+    var target = redirectUrl || (window.location.pathname.indexOf("/pages/") !== -1 ? "gallery.html" : "pages/gallery.html");
+    window.location.href = target;
+}
+
+function exitGuestMode(loginUrl) {
+    setGuestMode(false);
+    var target = loginUrl || (window.location.pathname.indexOf("/pages/") !== -1 ? "../index.html" : "index.html");
+    window.location.href = target;
+}
+
+function applyGuestReadOnlyUI() {
+    if (!isGuestMode()) return;
+
+    var hideSelectors = [
+        "#addPhotoForm",
+        "#addTimelineForm",
+        "#addSongForm",
+        "#resetPlaylistBtn",
+        ".form-card form",
+        ".btn-delete",
+        ".btn-fav",
+        "[data-guest-hide='true']"
+    ];
+
+    hideSelectors.forEach(function (selector) {
+        document.querySelectorAll(selector).forEach(function (el) {
+            el.style.display = "none";
+        });
+    });
+
+    if (!document.getElementById("guestModeBanner")) {
+        var container = document.querySelector(".container") || document.body;
+        var banner = document.createElement("div");
+        banner.id = "guestModeBanner";
+        banner.className = "guest-banner";
+        banner.innerHTML =
+            "<span>👀 Mode Tamu: Hanya bisa melihat kenangan</span>" +
+            "<button type='button' class='guest-exit-btn' onclick='exitGuestMode()'>Keluar Tamu</button>";
+
+        container.insertBefore(banner, container.firstChild);
+    }
+}
+
+if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", applyGuestReadOnlyUI);
+    } else {
+        applyGuestReadOnlyUI();
+    }
+    setTimeout(applyGuestReadOnlyUI, 400);
+    setInterval(function () {
+        if (isGuestMode()) {
+            applyGuestReadOnlyUI();
+        }
+    }, 800);
+}
+
 loadAndRenderWishlist();
