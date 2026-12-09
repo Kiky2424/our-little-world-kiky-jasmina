@@ -109,7 +109,6 @@
     </div>
 
     <script src="js/auth.js"></script>
-    <script src="js/pages.js"></script>
     <script>
         (function () {
             function createFlowerElement(item, paletteIndex) {
@@ -170,7 +169,6 @@
                 var peekBtn = document.getElementById("peekPasswordBtn");
                 var msgEl = document.getElementById("loginMessage");
                 var flowersBg = document.getElementById("floatingFlowersBg");
-                var guestBtn = document.getElementById("guestLoginBtn");
 
                 if (flowersBg) {
                     var flowers = [
@@ -209,20 +207,6 @@
                     });
                 }
 
-                if (guestBtn) {
-                    guestBtn.addEventListener("click", function (ev) {
-                        ev.preventDefault();
-                        try {
-                            sessionStorage.setItem("our_little_world_role", "guest");
-                        } catch (e) {}
-                        if (typeof enterAsGuest === "function") {
-                            enterAsGuest("pages/gallery.html");
-                        } else {
-                            window.location.href = "pages/gallery.html";
-                        }
-                    });
-                }
-
                 if (msgEl && card && typeof MutationObserver !== "undefined") {
                     var observer = new MutationObserver(function () {
                         var txt = (msgEl.textContent || "").trim();
@@ -241,7 +225,6 @@
                 document.addEventListener("DOMContentLoaded", initLoginPage);
             } else {
                 initLoginPage();
-            }
         })();
     </script>
 </body>
