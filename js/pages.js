@@ -1031,7 +1031,6 @@ var categoryMeta = {
 };
 
 var timelineCache = [];
-let _timelineFallbackClient = null;
 
 function escapeTimelineHtml(str) {
     return String(str ?? "")
@@ -1042,7 +1041,7 @@ function escapeTimelineHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
-function getTimelineSupabaseClientSync() {
+function getTimelineClientSync() {
     if (typeof supabaseClient !== "undefined" && supabaseClient && typeof supabaseClient.from === "function") {
         return supabaseClient;
     }
@@ -1057,14 +1056,14 @@ function getTimelineSupabaseClientSync() {
         if (window.supabase && typeof window.supabase.from === "function") {
             return window.supabase;
         }
-        if (window.supabase && typeof window.supabase.createClient === "function") {
-            if (!_timelineFallbackClient) {
-                _timelineFallbackClient = window.supabase.createClient(
-                    TIMELINE_SUPABASE_URL,
-                    TIMELINE_SUPABASE_ANON_KEY
-                );
-            }
-            return _timelineFallbackClient;
+        if (!window.__timelineSharedClient && window.supabase && typeof window.supabase.createClient === "function") {
+            window.__timelineSharedClient = window.supabase.createClient(
+                TIMELINE_SUPABASE_URL,
+                TIMELINE_SUPABASE_ANON_KEY
+            );
+        }
+        if (window.__timelineSharedClient) {
+            return window.__timelineSharedClient;
         }
     }
     return null;
@@ -1073,7 +1072,7 @@ function getTimelineSupabaseClientSync() {
 async function getSupabaseClientAsync(timeoutMs = 3500) {
     const start = Date.now();
     while (true) {
-        const client = getTimelineSupabaseClientSync();
+        const client = getTimelineClientSync();
         if (client) return client;
         if (Date.now() - start >= timeoutMs) break;
         await new Promise((resolve) => setTimeout(resolve, 60));
@@ -1082,7 +1081,7 @@ async function getSupabaseClientAsync(timeoutMs = 3500) {
 }
 
 function getSupabaseClient() {
-    return getTimelineSupabaseClientSync();
+    return getTimelineClientSync();
 }
 
 function normalizeTimelineRow(row) {
@@ -1310,13 +1309,19 @@ function initTimelineModule() {
         form.dataset.bound = "true";
         form.addEventListener("submit", async function (e) {
             e.preventDefault();
+            e.stopImmediatePropagation();
 
-            const place = placeInput ? placeInput.value.trim() : "";
-            const date = dateInput ? dateInput.value : "";
-            const category = categoryInput ? categoryInput.value : "coffee";
+            const placeVal = placeInput ? String(placeInput.value || "").trim() : "";
+            const dateVal = dateInput ? String(dateInput.value || "").trim() : "";
+            const activeCatBtn = document.querySelector("#categoryPicker .cat-btn.active");
+            const categoryVal = String(
+                (categoryInput && categoryInput.value) ||
+                (activeCatBtn && activeCatBtn.dataset.category) ||
+                "coffee"
+            ).trim() || "coffee";
             const file = photoInput && photoInput.files ? photoInput.files[0] : null;
 
-            if (!place || !date) {
+            if (!placeVal || !dateVal) {
                 if (msgEl) {
                     msgEl.textContent = "Nama tempat dan tanggal wajib diisi ya ♡";
                     msgEl.style.color = "#d65b7b";
@@ -1366,14 +1371,12 @@ function initTimelineModule() {
             }
 
             const payload = {
-                title: place,
-                place,
-                event_date: date,
-                category,
+                title: placeVal,
+                place: placeVal,
+                event_date: dateVal,
+                category: categoryVal,
                 photo_url: photoUrl
             };
-
-            console.log("[Timeline] Mengirim payload:", payload);
 
             const { error: insertError } = await client
                 .from(TIMELINE_TABLE)
