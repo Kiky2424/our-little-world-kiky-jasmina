@@ -400,7 +400,7 @@ async function fetchMusicItems() {
 
     if (error) {
         console.error("Gagal memuat daftar musik:", error);
-        showPlaylistStatus("Gagal memuat lagu dari database.", "#d65b7b");
+        showPlaylistStatus("Gagal memuat lagu: " + (error.message || "cek tabel music_items"), "#d65b7b");
         return musicCache;
     }
 
@@ -421,7 +421,8 @@ async function uploadAudioFile(file) {
         .from(MUSIC_BUCKET)
         .upload(filePath, file, {
             cacheControl: "3600",
-            upsert: false
+            upsert: false,
+            contentType: file.type || "audio/mpeg"
         });
 
     if (uploadError) throw uploadError;
@@ -501,7 +502,7 @@ async function toggleFavoriteSong(id) {
 
     if (error) {
         console.error("Gagal memperbarui favorit lagu:", error);
-        showPlaylistStatus("Gagal mengubah status favorit.", "#d65b7b");
+        showPlaylistStatus("Gagal mengubah status favorit: " + (error.message || ""), "#d65b7b");
         return;
     }
 
@@ -521,7 +522,7 @@ async function deleteSong(id) {
 
     if (error) {
         console.error("Gagal menghapus lagu:", error);
-        showPlaylistStatus("Gagal menghapus lagu dari playlist.", "#d65b7b");
+        showPlaylistStatus("Gagal menghapus lagu: " + (error.message || ""), "#d65b7b");
         return;
     }
 
@@ -561,25 +562,33 @@ if (addSongForm && !addSongForm.dataset.bound) {
                 uploadedAudioUrl = await uploadAudioFile(audioFile);
             } catch (err) {
                 console.error("Gagal upload file audio:", err);
-                showPlaylistStatus("Gagal upload file audio ke storage.", "#d65b7b");
+                showPlaylistStatus("Gagal upload audio: " + (err.message || "cek bucket gallery"), "#d65b7b");
                 return;
             }
         }
 
-        const { error: insertError } = await client
+        const payload = {
+            title,
+            artist,
+            url,
+            audio_url: uploadedAudioUrl,
+            favorite: false
+        };
+
+        let { error: insertError } = await client
             .from(MUSIC_TABLE)
-            .insert([{
-                id: Date.now(),
-                title,
-                artist,
-                url,
-                audio_url: uploadedAudioUrl,
-                favorite: false
-            }]);
+            .insert([payload]);
+
+        if (insertError && /null value in column "id"/i.test(insertError.message || "")) {
+            const retry = await client
+                .from(MUSIC_TABLE)
+                .insert([{ id: Date.now(), ...payload }]);
+            insertError = retry.error;
+        }
 
         if (insertError) {
             console.error("Gagal simpan lagu:", insertError);
-            showPlaylistStatus("Gagal menyimpan lagu ke database.", "#d65b7b");
+            showPlaylistStatus("Gagal simpan: " + (insertError.message || "cek kolom & RLS music_items"), "#d65b7b");
             return;
         }
 
@@ -598,11 +607,11 @@ if (resetPlaylistBtn && !resetPlaylistBtn.dataset.bound) {
         const { error } = await client
             .from(MUSIC_TABLE)
             .delete()
-            .gt("id", 0);
+            .not("id", "is", null);
 
         if (error) {
             console.error("Gagal mereset playlist:", error);
-            showPlaylistStatus("Gagal mereset playlist.", "#d65b7b");
+            showPlaylistStatus("Gagal mereset playlist: " + (error.message || ""), "#d65b7b");
             return;
         }
 
@@ -614,7 +623,6 @@ if (resetPlaylistBtn && !resetPlaylistBtn.dataset.bound) {
 if (playlistGrid || addSongForm) {
     renderPlaylist();
 }
-
 
 // ==================== SETTINGS LOGIC ====================
 (function () {
