@@ -225,6 +225,16 @@
                 document.addEventListener("DOMContentLoaded", initLoginPage);
             } else {
                 initLoginPage();
+                var guestBtn = document.getElementById("guestLoginBtn");
+                if (guestBtn) {
+                    guestBtn.addEventListener("click", function (ev) {
+                        ev.preventDefault();
+                        try {
+                            sessionStorage.setItem("our_little_world_role", "guest");
+                        } catch (e) {}
+                        window.location.href = "pages/gallery.html";
+                    });
+                }
             }
         })();
     </script>
