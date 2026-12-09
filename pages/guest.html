@@ -193,6 +193,16 @@
             font-size: 13.5px;
         }
 
+        /* Sembunyikan elemen aksi/edit di mode tamu */
+        form,
+        .btn-delete,
+        .btn-fav,
+        #resetPlaylistBtn,
+        #resetGalleryBtn,
+        [data-guest-hide="true"] {
+            display: none !important;
+        }
+
         @media (max-width: 600px) {
             .guest-banner {
                 flex-direction: column;
@@ -201,7 +211,7 @@
         }
     </style>
 </head>
-<body>
+<body data-guest-page="true">
     <div class="guest-shell">
         <div class="glass-panel guest-banner">
             <div>👀 <strong>Mode Tamu:</strong> Hanya bisa melihat kenangan</div>
@@ -230,12 +240,15 @@
         <div id="guestContentArea"></div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        try {
+            sessionStorage.setItem("our_little_world_role", "guest");
+        } catch (e) {}
+    </script>
+    <script src="../js/pages.js"></script>
     <script>
         (function () {
-            try {
-                sessionStorage.setItem("our_little_world_role", "guest");
-            } catch (e) {}
-
             var tabMeta = {
                 gallery: {
                     title: "✨ Galeri Kenangan Kita",
@@ -262,8 +275,15 @@
             }
 
             function getSupabaseClientSafe() {
-                if (typeof window.supabaseClient !== "undefined" && window.supabaseClient) return window.supabaseClient;
-                if (typeof supabase !== "undefined" && supabase && typeof supabase.from === "function") return supabase;
+                if (typeof window.supabaseClient !== "undefined" && window.supabaseClient && typeof window.supabaseClient.from === "function") {
+                    return window.supabaseClient;
+                }
+                if (typeof window.db !== "undefined" && window.db && typeof window.db.from === "function") {
+                    return window.db;
+                }
+                if (typeof supabase !== "undefined" && supabase && typeof supabase.from === "function") {
+                    return supabase;
+                }
                 return null;
             }
 
@@ -292,7 +312,7 @@
                 area.innerHTML = renderEmptyState("Memuat kenangan...");
 
                 if (tab === "gallery") {
-                    var photos = await fetchGuestRows(["gallery_items", "gallery"]);
+                    var photos = await fetchGuestRows(["gallery", "gallery_items"]);
                     if (!photos || photos.length === 0) {
                         area.innerHTML = renderEmptyState("Belum ada foto galeri yang tampil di mode tamu.");
                         return;
@@ -300,7 +320,7 @@
                     var html = "<div class='guest-grid'>";
                     photos.forEach(function (item) {
                         var imgUrl = item.image_url || item.photo_url || item.url || "";
-                        var title = item.title || item.caption || "Kenangan";
+                        var title = item.caption || item.title || "Kenangan";
                         var dateTxt = item.date || item.created_at || "";
                         var catTxt = item.category || item.tag || "";
                         html += "<article class='glass-panel guest-card'>";
