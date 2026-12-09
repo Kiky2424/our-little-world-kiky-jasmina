@@ -4,39 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Little World — Mode Tamu</title>
-    <link rel="stylesheet" href="../css/login.css">
     <style>
-        /* === pages/guest.html — Gaya Liquid Glass Mode Tamu === */
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             min-height: 100vh;
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             background: linear-gradient(135deg, #fff6fa 0%, #fceef5 50%, #f6effc 100%);
             color: #5e3647;
         }
 
-        .guest-page-wrap {
-            max-width: 1120px;
+        .guest-shell {
+            width: 100%;
+            max-width: 1080px;
             margin: 0 auto;
-            padding: 20px 18px 48px;
-            position: relative;
-            z-index: 2;
+            padding: 20px 16px 48px;
         }
 
-        .guest-top-banner,
-        .guest-nav-card,
-        .guest-hero-card,
-        .guest-item-card,
-        .guest-empty-box {
+        .glass-panel {
             background: rgba(255, 255, 255, 0.72);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             box-shadow: 0 10px 28px rgba(214, 130, 165, 0.12);
         }
 
-        .guest-top-banner {
-            border-radius: 20px;
+        .guest-banner {
+            border-radius: 18px;
             padding: 12px 18px;
             display: flex;
             align-items: center;
@@ -56,9 +53,14 @@
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
+            flex-shrink: 0;
         }
 
-        .guest-nav-card {
+        .guest-exit-btn:hover {
+            background: #eb84a6;
+        }
+
+        .guest-nav {
             border-radius: 22px;
             padding: 14px 18px;
             display: flex;
@@ -78,18 +80,19 @@
         .guest-brand-sub {
             font-size: 12px;
             color: #9e6e82;
+            margin-top: 2px;
         }
 
-        .guest-tabs-row {
+        .guest-tabs {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 8px;
         }
 
-        .guest-tab-btn {
+        .guest-tab {
             border: 1px solid rgba(223, 154, 182, 0.35);
-            background: rgba(255, 255, 255, 0.68);
+            background: rgba(255, 255, 255, 0.72);
             color: #6f4658;
             padding: 8px 14px;
             border-radius: 999px;
@@ -99,25 +102,25 @@
             transition: all 0.15s ease;
         }
 
-        .guest-tab-btn:hover,
-        .guest-tab-btn.active {
+        .guest-tab:hover,
+        .guest-tab.is-active {
             background: #f6b8d0;
             color: #ffffff;
             border-color: #f6b8d0;
         }
 
-        .guest-readonly-badge {
+        .guest-readonly-pill {
             padding: 7px 13px;
             border-radius: 999px;
             font-size: 11.5px;
             font-weight: 600;
-            background: rgba(246, 232, 242, 0.9);
+            background: rgba(246, 232, 242, 0.92);
             color: #8f6275;
         }
 
-        .guest-hero-card {
+        .guest-hero {
             border-radius: 22px;
-            padding: 20px;
+            padding: 22px 18px;
             text-align: center;
             margin-bottom: 18px;
         }
@@ -146,15 +149,15 @@
             gap: 12px;
         }
 
-        .guest-item-card {
+        .guest-card {
             border-radius: 20px;
             padding: 14px;
             overflow: hidden;
         }
 
-        .guest-photo-thumb {
+        .guest-photo {
             width: 100%;
-            height: 170px;
+            height: 175px;
             object-fit: cover;
             border-radius: 14px;
             margin-bottom: 10px;
@@ -162,57 +165,64 @@
             background: rgba(255, 224, 236, 0.5);
         }
 
-        .guest-item-title {
-            font-weight: 700;
-            font-size: 14.5px;
+        .guest-card-title {
             margin: 0 0 4px;
+            font-size: 14.5px;
+            font-weight: 700;
             color: #5e3647;
         }
 
-        .guest-item-meta {
+        .guest-card-meta {
             font-size: 12px;
             color: #9e6e82;
             margin-bottom: 6px;
         }
 
-        .guest-item-note {
-            font-size: 13px;
-            color: #6f4658;
+        .guest-card-note {
             margin: 0;
+            font-size: 13px;
             line-height: 1.45;
+            color: #6f4658;
         }
 
-        .guest-empty-box {
+        .guest-empty {
             border-radius: 20px;
             padding: 28px 18px;
             text-align: center;
             color: #8f6275;
             font-size: 13.5px;
         }
+
+        @media (max-width: 600px) {
+            .guest-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="guest-page-wrap">
-        <div class="guest-top-banner">
+    <div class="guest-shell">
+        <div class="glass-panel guest-banner">
             <div>👀 <strong>Mode Tamu:</strong> Hanya bisa melihat kenangan</div>
             <button type="button" class="guest-exit-btn" onclick="goBackToLogin()">↪ Keluar Tamu</button>
         </div>
 
-        <div class="guest-nav-card">
+        <div class="glass-panel guest-nav">
             <div>
                 <div class="guest-brand-title">Our Little World ♡</div>
                 <div class="guest-brand-sub">Jejak Kenangan &amp; Cerita Kita</div>
             </div>
-            <div class="guest-tabs-row" role="tablist">
-                <button type="button" class="guest-tab-btn active" data-tab="gallery" onclick="switchGuestTab('gallery')">🖼️ Gallery</button>
-                <button type="button" class="guest-tab-btn" data-tab="timeline" onclick="switchGuestTab('timeline')">🗺️ Timeline</button>
-                <button type="button" class="guest-tab-btn" data-tab="playlist" onclick="switchGuestTab('playlist')">🎵 Playlist</button>
-                <button type="button" class="guest-tab-btn" data-tab="wishlist" onclick="switchGuestTab('wishlist')">✨ Wishlist</button>
-                <span class="guest-readonly-badge">Mode Lihat Saja</span>
+            <div class="guest-tabs" role="tablist">
+                <button type="button" class="guest-tab is-active" data-tab="gallery" onclick="switchGuestTab('gallery')">🖼️ Gallery</button>
+                <button type="button" class="guest-tab" data-tab="timeline" onclick="switchGuestTab('timeline')">🗺️ Timeline</button>
+                <button type="button" class="guest-tab" data-tab="playlist" onclick="switchGuestTab('playlist')">🎵 Playlist</button>
+                <button type="button" class="guest-tab" data-tab="wishlist" onclick="switchGuestTab('wishlist')">✨ Wishlist</button>
+                <span class="guest-readonly-pill">Mode Lihat Saja</span>
             </div>
         </div>
 
-        <div class="guest-hero-card">
+        <div class="glass-panel guest-hero">
             <h1 class="guest-hero-title" id="guestHeroTitle">✨ Galeri Kenangan Kita</h1>
             <p class="guest-hero-desc" id="guestHeroDesc">Kumpulan momen-momen berharga dari awal sampai seterusnya ♡ (Mode Tamu)</p>
         </div>
@@ -220,7 +230,6 @@
         <div id="guestContentArea"></div>
     </div>
 
-    <script src="../js/pages.js"></script>
     <script>
         (function () {
             try {
@@ -274,7 +283,7 @@
             }
 
             function renderEmptyState(msg) {
-                return "<div class='guest-empty-box'>" + escapeText(msg) + "</div>";
+                return "<div class='glass-panel guest-empty'>" + escapeText(msg) + "</div>";
             }
 
             async function renderGuestSection(tab) {
@@ -294,14 +303,14 @@
                         var title = item.title || item.caption || "Kenangan";
                         var dateTxt = item.date || item.created_at || "";
                         var catTxt = item.category || item.tag || "";
-                        html += "<article class='guest-item-card'>";
+                        html += "<article class='glass-panel guest-card'>";
                         if (imgUrl) {
-                            html += "<img class='guest-photo-thumb' src='" + escapeText(imgUrl) + "' alt='" + escapeText(title) + "'>";
+                            html += "<img class='guest-photo' src='" + escapeText(imgUrl) + "' alt='" + escapeText(title) + "'>";
                         }
-                        html += "<h3 class='guest-item-title'>" + escapeText(title) + "</h3>";
-                        html += "<div class='guest-item-meta'>" + escapeText([dateTxt, catTxt].filter(Boolean).join(" • ")) + "</div>";
+                        html += "<h3 class='guest-card-title'>" + escapeText(title) + "</h3>";
+                        html += "<div class='guest-card-meta'>" + escapeText([dateTxt, catTxt].filter(Boolean).join(" • ")) + "</div>";
                         if (item.description || item.note) {
-                            html += "<p class='guest-item-note'>" + escapeText(item.description || item.note) + "</p>";
+                            html += "<p class='guest-card-note'>" + escapeText(item.description || item.note) + "</p>";
                         }
                         html += "</article>";
                     });
@@ -321,10 +330,10 @@
                         var title = ev.title || ev.event_title || "Momen Kita";
                         var dateTxt = ev.date || ev.event_date || ev.created_at || "";
                         var desc = ev.description || ev.story || ev.note || "";
-                        tHtml += "<article class='guest-item-card'>";
-                        tHtml += "<div class='guest-item-meta'>" + escapeText(dateTxt) + "</div>";
-                        tHtml += "<h3 class='guest-item-title'>" + escapeText(title) + "</h3>";
-                        if (desc) tHtml += "<p class='guest-item-note'>" + escapeText(desc) + "</p>";
+                        tHtml += "<article class='glass-panel guest-card'>";
+                        tHtml += "<div class='guest-card-meta'>" + escapeText(dateTxt) + "</div>";
+                        tHtml += "<h3 class='guest-card-title'>" + escapeText(title) + "</h3>";
+                        if (desc) tHtml += "<p class='guest-card-note'>" + escapeText(desc) + "</p>";
                         tHtml += "</article>";
                     });
                     tHtml += "</div>";
@@ -343,10 +352,10 @@
                         var songTitle = sg.title || sg.song_title || sg.name || "Judul Lagu";
                         var artist = sg.artist || sg.singer || "";
                         var note = sg.note || sg.mood || "";
-                        pHtml += "<article class='guest-item-card'>";
-                        pHtml += "<h3 class='guest-item-title'>🎵 " + escapeText(songTitle) + "</h3>";
-                        if (artist) pHtml += "<div class='guest-item-meta'>" + escapeText(artist) + "</div>";
-                        if (note) pHtml += "<p class='guest-item-note'>" + escapeText(note) + "</p>";
+                        pHtml += "<article class='glass-panel guest-card'>";
+                        pHtml += "<h3 class='guest-card-title'>🎵 " + escapeText(songTitle) + "</h3>";
+                        if (artist) pHtml += "<div class='guest-card-meta'>" + escapeText(artist) + "</div>";
+                        if (note) pHtml += "<p class='guest-card-note'>" + escapeText(note) + "</p>";
                         pHtml += "</article>";
                     });
                     pHtml += "</div>";
@@ -364,9 +373,9 @@
                     wishes.forEach(function (w) {
                         var wTitle = w.title || w.item || w.name || "Wishlist";
                         var wNote = w.description || w.note || "";
-                        wHtml += "<article class='guest-item-card'>";
-                        wHtml += "<h3 class='guest-item-title'>✨ " + escapeText(wTitle) + "</h3>";
-                        if (wNote) wHtml += "<p class='guest-item-note'>" + escapeText(wNote) + "</p>";
+                        wHtml += "<article class='glass-panel guest-card'>";
+                        wHtml += "<h3 class='guest-card-title'>✨ " + escapeText(wTitle) + "</h3>";
+                        if (wNote) wHtml += "<p class='guest-card-note'>" + escapeText(wNote) + "</p>";
                         wHtml += "</article>";
                     });
                     wHtml += "</div>";
@@ -381,8 +390,8 @@
                 if (titleEl) titleEl.textContent = meta.title;
                 if (descEl) descEl.textContent = meta.desc;
 
-                document.querySelectorAll(".guest-tab-btn").forEach(function (btn) {
-                    btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+                document.querySelectorAll(".guest-tab").forEach(function (btn) {
+                    btn.classList.toggle("is-active", btn.getAttribute("data-tab") === tab);
                 });
 
                 renderGuestSection(tab);
