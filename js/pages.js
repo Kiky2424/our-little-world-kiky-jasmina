@@ -1777,4 +1777,107 @@ if (typeof document !== "undefined") {
     }, 800);
 }
 
+// ==================== TAMBAHAN HEADER TAB & MODE TAMU (4 MENU) ====================
+(function () {
+    function getGuestNavBasePath() {
+        return window.location.pathname.indexOf("/pages/") !== -1 ? "" : "pages/";
+    }
+
+    function getGuestActiveTab() {
+        var path = (window.location.pathname || "").toLowerCase();
+        if (path.indexOf("timeline") !== -1) return "timeline";
+        if (path.indexOf("playlist") !== -1 || path.indexOf("music") !== -1) return "playlist";
+        if (path.indexOf("wishlist") !== -1) return "wishlist";
+        return "gallery";
+    }
+
+    function renderGuestTopShell() {
+        if (typeof isGuestMode !== "function" || !isGuestMode()) return;
+
+        var container = document.querySelector(".container") || document.body;
+        var base = getGuestNavBasePath();
+        var active = getGuestActiveTab();
+
+        if (!document.getElementById("guestTopBannerCard")) {
+            var bannerCard = document.createElement("div");
+            bannerCard.id = "guestTopBannerCard";
+            bannerCard.className = "guest-top-banner";
+            bannerCard.innerHTML =
+                "<div class='guest-top-left'>👀 <strong>Mode Tamu:</strong> Hanya bisa melihat kenangan</div>" +
+                "<button type='button' class='guest-exit-btn' onclick='exitGuestMode()'>↪ Keluar Tamu</button>";
+            container.insertBefore(bannerCard, container.firstChild);
+        }
+
+        if (!document.getElementById("guestNavBarCard")) {
+            var navCard = document.createElement("div");
+            navCard.id = "guestNavBarCard";
+            navCard.className = "guest-nav-bar";
+
+            var tabs = [
+                { key: "gallery", label: "🖼️ Gallery", href: base + "gallery.html" },
+                { key: "timeline", label: "🗺️ Timeline", href: base + "timeline.html" },
+                { key: "playlist", label: "🎵 Playlist", href: base + "playlist.html" },
+                { key: "wishlist", label: "✨ Wishlist", href: base + "wishlist.html" }
+            ];
+
+            var linksHtml = tabs.map(function (t) {
+                var isAct = t.key === active ? " is-active" : "";
+                return "<a href='" + t.href + "' class='guest-nav-link" + isAct + "'>" + t.label + "</a>";
+            }).join("");
+
+            navCard.innerHTML =
+                "<div class='guest-nav-brand'>" +
+                    "<div class='guest-nav-title'>Our Little World ♡</div>" +
+                    "<div class='guest-nav-sub'>Jejak Kenangan &amp; Cerita Kita</div>" +
+                "</div>" +
+                "<div class='guest-nav-tabs'>" +
+                    linksHtml +
+                    "<span class='guest-readonly-pill'>Mode Lihat Saja</span>" +
+                "</div>";
+
+            var bannerEl = document.getElementById("guestTopBannerCard");
+            if (bannerEl && bannerEl.nextSibling) {
+                container.insertBefore(navCard, bannerEl.nextSibling);
+            } else {
+                container.insertBefore(navCard, container.firstChild);
+            }
+        }
+
+        var extraHideSelectors = [
+            "#addPhotoForm",
+            "#addTimelineForm",
+            "#addSongForm",
+            "#addWishlistForm",
+            "[id*='wishlist'][id*='form' i]",
+            "[class*='add-form']",
+            ".btn-delete",
+            ".btn-fav",
+            "#resetPlaylistBtn",
+            "[data-guest-hide='true']"
+        ];
+
+        extraHideSelectors.forEach(function (sel) {
+            document.querySelectorAll(sel).forEach(function (el) {
+                if (!el.closest("#guestNavBarCard") && !el.closest("#guestTopBannerCard")) {
+                    el.style.display = "none";
+                }
+            });
+        });
+    }
+
+    if (typeof document !== "undefined") {
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", renderGuestTopShell);
+        } else {
+            renderGuestTopShell();
+        }
+        setTimeout(renderGuestTopShell, 300);
+        setInterval(function () {
+            if (typeof isGuestMode === "function" && isGuestMode()) {
+                renderGuestTopShell();
+            }
+        }, 800);
+    }
+})();
+
 loadAndRenderWishlist();
