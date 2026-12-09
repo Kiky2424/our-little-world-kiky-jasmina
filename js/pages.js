@@ -1373,6 +1373,8 @@ function initTimelineModule() {
                 photo_url: photoUrl
             };
 
+            console.log("[Timeline] Mengirim payload:", payload);
+
             const { error: insertError } = await client
                 .from(TIMELINE_TABLE)
                 .insert([payload]);
