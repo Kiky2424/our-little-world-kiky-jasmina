@@ -1042,7 +1042,7 @@ function escapeTimelineHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
-function getSupabaseClient() {
+function getTimelineSupabaseClientSync() {
     if (typeof supabaseClient !== "undefined" && supabaseClient && typeof supabaseClient.from === "function") {
         return supabaseClient;
     }
@@ -1070,6 +1070,21 @@ function getSupabaseClient() {
     return null;
 }
 
+async function getSupabaseClientAsync(timeoutMs = 3500) {
+    const start = Date.now();
+    while (true) {
+        const client = getTimelineSupabaseClientSync();
+        if (client) return client;
+        if (Date.now() - start >= timeoutMs) break;
+        await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    return null;
+}
+
+function getSupabaseClient() {
+    return getTimelineSupabaseClientSync();
+}
+
 function normalizeTimelineRow(row) {
     return {
         id: row.id,
@@ -1081,7 +1096,7 @@ function normalizeTimelineRow(row) {
 }
 
 async function fetchTimelineItems() {
-    const client = getSupabaseClient();
+    const client = await getSupabaseClientAsync();
     if (!client) {
         console.error("Klien Supabase tidak ditemukan.");
         return timelineCache;
@@ -1163,7 +1178,7 @@ function openTimelinePhotoModal(id) {
 }
 
 async function deleteTimelineItem(id) {
-    const client = getSupabaseClient();
+    const client = await getSupabaseClientAsync();
     const msgEl = document.getElementById("timelineMsg");
     if (!client) return;
 
@@ -1240,7 +1255,7 @@ async function renderTimeline() {
 }
 
 async function uploadTimelinePhoto(file) {
-    const client = getSupabaseClient();
+    const client = await getSupabaseClientAsync();
     if (!client) {
         throw new Error("Klien Supabase belum siap.");
     }
@@ -1309,7 +1324,7 @@ function initTimelineModule() {
                 return;
             }
 
-            const client = getSupabaseClient();
+            const client = await getSupabaseClientAsync();
             if (!client) {
                 if (msgEl) {
                     msgEl.textContent = "Koneksi Supabase belum siap.";
