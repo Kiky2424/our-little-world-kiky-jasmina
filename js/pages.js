@@ -1366,6 +1366,7 @@ function initTimelineModule() {
             }
 
             const payload = {
+                title: place,
                 place,
                 event_date: date,
                 category,
@@ -1416,7 +1417,6 @@ if (typeof document !== "undefined") {
         initTimelineModule();
     }
 }
-
 
 // ==================== WISHLIST LOGIC ====================
 const WISHLIST_TABLE = "wishlist_items";
