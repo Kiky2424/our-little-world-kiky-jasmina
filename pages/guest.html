@@ -1,1 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Little World — Mode Tamu</title>
+    <link rel="stylesheet" href="../css/login.css">
+    <style>
+        /* === pages/guest.html — Gaya Liquid Glass Mode Tamu === */
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #fff6fa 0%, #fceef5 50%, #f6effc 100%);
+            color: #5e3647;
+        }
 
+        .guest-page-wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 20px 18px 48px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .guest-top-banner,
+        .guest-nav-card,
+        .guest-hero-card,
+        .guest-item-card,
+        .guest-empty-box {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow: 0 10px 28px rgba(214, 130, 165, 0.12);
+        }
+
+        .guest-top-banner {
+            border-radius: 20px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 13.5px;
+        }
+
+        .guest-exit-btn {
+            border: none;
+            background: #f59bb8;
+            color: #ffffff;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .guest-nav-card {
+            border-radius: 22px;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .guest-brand-title {
+            font-weight: 700;
+            font-size: 16px;
+            color: #5e3647;
+        }
+
+        .guest-brand-sub {
+            font-size: 12px;
+            color: #9e6e82;
+        }
+
+        .guest-tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .guest-tab-btn {
+            border: 1px solid rgba(223, 154, 182, 0.35);
+            background: rgba(255, 255, 255, 0.68);
+            color: #6f4658;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .guest-tab-btn:hover,
+        .guest-tab-btn.active {
+            background: #f6b8d0;
+            color: #ffffff;
+            border-color: #f6b8d0;
+        }
+
+        .guest-readonly-badge {
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            background: rgba(246, 232, 242, 0.9);
+            color: #8f6275;
+        }
+
+        .guest-hero-card {
+            border-radius: 22px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .guest-hero-title {
+            margin: 0 0 6px;
+            font-size: 20px;
+            color: #5e3647;
+        }
+
+        .guest-hero-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: #8f6275;
+        }
+
+        .guest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .guest-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .guest-item-card {
+            border-radius: 20px;
+            padding: 14px;
+            overflow: hidden;
+        }
+
+        .guest-photo-thumb {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            display: block;
+            background: rgba(255, 224, 236, 0.5);
+        }
+
+        .guest-item-title {
+            font-weight: 700;
+            font-size: 14.5px;
+            margin: 0 0 4px;
+            color: #5e3647;
+        }
+
+        .guest-item-meta {
+            font-size: 12px;
+            color: #9e6e82;
+            margin-bottom: 6px;
+        }
+
+        .guest-item-note {
+            font-size: 13px;
+            color: #6f4658;
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .guest-empty-box {
+            border-radius: 20px;
+            padding: 28px 18px;
+            text-align: center;
+            color: #8f6275;
+            font-size: 13.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="guest-page-wrap">
+        <div class="guest-top-banner">
+            <div>👀 <strong>Mode Tamu:</strong> Hanya bisa melihat kenangan</div>
+            <button type="button" class="guest-exit-btn" onclick="goBackToLogin()">↪ Keluar Tamu</button>
+        </div>
+
+        <div class="guest-nav-card">
+            <div>
+                <div class="guest-brand-title">Our Little World ♡</div>
+                <div class="guest-brand-sub">Jejak Kenangan &amp; Cerita Kita</div>
+            </div>
+            <div class="guest-tabs-row" role="tablist">
+                <button type="button" class="guest-tab-btn active" data-tab="gallery" onclick="switchGuestTab('gallery')">🖼️ Gallery</button>
+                <button type="button" class="guest-tab-btn" data-tab="timeline" onclick="switchGuestTab('timeline')">🗺️ Timeline</button>
+                <button type="button" class="guest-tab-btn" data-tab="playlist" onclick="switchGuestTab('playlist')">🎵 Playlist</button>
+                <button type="button" class="guest-tab-btn" data-tab="wishlist" onclick="switchGuestTab('wishlist')">✨ Wishlist</button>
+                <span class="guest-readonly-badge">Mode Lihat Saja</span>
+            </div>
+        </div>
+
+        <div class="guest-hero-card">
+            <h1 class="guest-hero-title" id="guestHeroTitle">✨ Galeri Kenangan Kita</h1>
+            <p class="guest-hero-desc" id="guestHeroDesc">Kumpulan momen-momen berharga dari awal sampai seterusnya ♡ (Mode Tamu)</p>
+        </div>
+
+        <div id="guestContentArea"></div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/pages.js"></script>
+    <script>
+        (function () {
+            try {
+                sessionStorage.setItem("our_little_world_role", "guest");
+            } catch (e) {}
+
+            var tabMeta = {
+                gallery: {
+                    title: "✨ Galeri Kenangan Kita",
+                    desc: "Kumpulan momen-momen berharga dari awal sampai seterusnya ♡ (Mode Tamu)"
+                },
+                timeline: {
+                    title: "🗺️ Perjalanan & Cerita Kita",
+                    desc: "Catatan waktu dan momen penting yang sudah dilewati bersama ♡ (Mode Tamu)"
+                },
+                playlist: {
+                    title: "🎵 Playlist Favorit Kita",
+                    desc: "Lagu-lagu yang menemani banyak cerita dan suasana hati ♡ (Mode Tamu)"
+                },
+                wishlist: {
+                    title: "✨ Wishlist Kita Berdua",
+                    desc: "Daftar tempat, rencana, dan hal seru yang ingin diwujudkan bersama ♡ (Mode Tamu)"
+                }
+            };
+
+            function escapeText(str) {
+                var div = document.createElement("div");
+                div.textContent = str == null ? "" : String(str);
+                return div.innerHTML;
+            }
+
+            function getSupabaseClientSafe() {
+                if (typeof window.supabaseClient !== "undefined" && window.supabaseClient) return window.supabaseClient;
+                if (typeof supabase !== "undefined" && supabase && typeof supabase.from === "function") return supabase;
+                return null;
+            }
+
+            async function fetchGuestRows(tables) {
+                var client = getSupabaseClientSafe();
+                if (!client) return null;
+
+                for (var i = 0; i < tables.length; i++) {
+                    try {
+                        var res = await client.from(tables[i]).select("*");
+                        if (!res.error && Array.isArray(res.data)) {
+                            return res.data;
+                        }
+                    } catch (err) {}
+                }
+                return null;
+            }
+
+            function renderEmptyState(msg) {
+                return "<div class='guest-empty-box'>" + escapeText(msg) + "</div>";
+            }
+
+            async function renderGuestSection(tab) {
+                var area = document.getElementById("guestContentArea");
+                if (!area) return;
+                area.innerHTML = renderEmptyState("Memuat kenangan...");
+
+                if (tab === "gallery") {
+                    var photos = await fetchGuestRows(["gallery_items", "gallery"]);
+                    if (!photos || photos.length === 0) {
+                        area.innerHTML = renderEmptyState("Belum ada foto galeri yang tampil di mode tamu.");
+                        return;
+                    }
+                    var html = "<div class='guest-grid'>";
+                    photos.forEach(function (item) {
+                        var imgUrl = item.image_url || item.photo_url || item.url || "";
+                        var title = item.title || item.caption || "Kenangan";
+                        var dateTxt = item.date || item.created_at || "";
+                        var catTxt = item.category || item.tag || "";
+                        html += "<article class='guest-item-card'>";
+                        if (imgUrl) {
+                            html += "<img class='guest-photo-thumb' src='" + escapeText(imgUrl) + "' alt='" + escapeText(title) + "'>";
+                        }
+                        html += "<h3 class='guest-item-title'>" + escapeText(title) + "</h3>";
+                        html += "<div class='guest-item-meta'>" + escapeText([dateTxt, catTxt].filter(Boolean).join(" • ")) + "</div>";
+                        if (item.description || item.note) {
+                            html += "<p class='guest-item-note'>" + escapeText(item.description || item.note) + "</p>";
+                        }
+                        html += "</article>";
+                    });
+                    html += "</div>";
+                    area.innerHTML = html;
+                    return;
+                }
+
+                if (tab === "timeline") {
+                    var events = await fetchGuestRows(["timeline_items", "timeline"]);
+                    if (!events || events.length === 0) {
+                        area.innerHTML = renderEmptyState("Belum ada cerita timeline yang tampil di mode tamu.");
+                        return;
+                    }
+                    var tHtml = "<div class='guest-list'>";
+                    events.forEach(function (ev) {
+                        var title = ev.title || ev.event_title || "Momen Kita";
+                        var dateTxt = ev.date || ev.event_date || ev.created_at || "";
+                        var desc = ev.description || ev.story || ev.note || "";
+                        tHtml += "<article class='guest-item-card'>";
+                        tHtml += "<div class='guest-item-meta'>" + escapeText(dateTxt) + "</div>";
+                        tHtml += "<h3 class='guest-item-title'>" + escapeText(title) + "</h3>";
+                        if (desc) tHtml += "<p class='guest-item-note'>" + escapeText(desc) + "</p>";
+                        tHtml += "</article>";
+                    });
+                    tHtml += "</div>";
+                    area.innerHTML = tHtml;
+                    return;
+                }
+
+                if (tab === "playlist") {
+                    var songs = await fetchGuestRows(["music_items", "playlist_items", "playlist"]);
+                    if (!songs || songs.length === 0) {
+                        area.innerHTML = renderEmptyState("Belum ada lagu playlist yang tampil di mode tamu.");
+                        return;
+                    }
+                    var pHtml = "<div class='guest-list'>";
+                    songs.forEach(function (sg) {
+                        var songTitle = sg.title || sg.song_title || sg.name || "Judul Lagu";
+                        var artist = sg.artist || sg.singer || "";
+                        var note = sg.note || sg.mood || "";
+                        pHtml += "<article class='guest-item-card'>";
+                        pHtml += "<h3 class='guest-item-title'>🎵 " + escapeText(songTitle) + "</h3>";
+                        if (artist) pHtml += "<div class='guest-item-meta'>" + escapeText(artist) + "</div>";
+                        if (note) pHtml += "<p class='guest-item-note'>" + escapeText(note) + "</p>";
+                        pHtml += "</article>";
+                    });
+                    pHtml += "</div>";
+                    area.innerHTML = pHtml;
+                    return;
+                }
+
+                if (tab === "wishlist") {
+                    var wishes = await fetchGuestRows(["wishlist_items", "wishlist"]);
+                    if (!wishes || wishes.length === 0) {
+                        area.innerHTML = renderEmptyState("Belum ada wishlist yang tampil di mode tamu.");
+                        return;
+                    }
+                    var wHtml = "<div class='guest-list'>";
+                    wishes.forEach(function (w) {
+                        var wTitle = w.title || w.item || w.name || "Wishlist";
+                        var wNote = w.description || w.note || "";
+                        wHtml += "<article class='guest-item-card'>";
+                        wHtml += "<h3 class='guest-item-title'>✨ " + escapeText(wTitle) + "</h3>";
+                        if (wNote) wHtml += "<p class='guest-item-note'>" + escapeText(wNote) + "</p>";
+                        wHtml += "</article>";
+                    });
+                    wHtml += "</div>";
+                    area.innerHTML = wHtml;
+                }
+            }
+
+            window.switchGuestTab = function (tab) {
+                var meta = tabMeta[tab] || tabMeta.gallery;
+                var titleEl = document.getElementById("guestHeroTitle");
+                var descEl = document.getElementById("guestHeroDesc");
+                if (titleEl) titleEl.textContent = meta.title;
+                if (descEl) descEl.textContent = meta.desc;
+
+                document.querySelectorAll(".guest-tab-btn").forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+                });
+
+                renderGuestSection(tab);
+            };
+
+            window.goBackToLogin = function () {
+                try {
+                    sessionStorage.removeItem("our_little_world_role");
+                } catch (e) {}
+                window.location.href = "../index.html";
+            };
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", function () {
+                    renderGuestSection("gallery");
+                });
+            } else {
+                renderGuestSection("gallery");
+            }
+        })();
+    </script>
+</body>
+</html>
