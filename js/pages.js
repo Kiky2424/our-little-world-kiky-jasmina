@@ -1,3 +1,51 @@
+var SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I";
+
+var _sharedSupabaseClient = null;
+
+function getSupabaseClient() {
+    if (typeof supabaseClient !== "undefined" && supabaseClient && typeof supabaseClient.from === "function") {
+        return supabaseClient;
+    }
+    if (typeof db !== "undefined" && db && typeof db.from === "function") {
+        return db;
+    }
+    if (typeof window !== "undefined") {
+        var candidate = window.supabaseClient || window.db || window.sb || window.supabaseApp;
+        if (candidate && typeof candidate.from === "function") {
+            return candidate;
+        }
+        if (window.supabase && typeof window.supabase.from === "function") {
+            return window.supabase;
+        }
+        if (!_sharedSupabaseClient && window.supabase && typeof window.supabase.createClient === "function") {
+            _sharedSupabaseClient = window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY
+            );
+        }
+        if (_sharedSupabaseClient) {
+            return _sharedSupabaseClient;
+        }
+    }
+    return null;
+}
+
+async function getSupabaseClientAsync(timeoutMs = 3500) {
+    var start = Date.now();
+    while (true) {
+        var client = getSupabaseClient();
+        if (client) return client;
+        if (Date.now() - start >= timeoutMs) break;
+        await new Promise(function (resolve) {
+            setTimeout(resolve, 60);
+        });
+    }
+    return null;
+}
+
+
+
 // ==================== CEK LOGIN ====================
 // Catatan: nonaktifkan atau sesuaikan baris ini jika kamu menguji langsung halaman tanpa lewat login
 if (sessionStorage.getItem("isLoggedIn") !== "true") {
@@ -304,7 +352,8 @@ function escapeHtml(text) {
         renderGallery();
     })();
 })();
-// ==================== PLAYLIST MODULE ====================
+
+
 // ==================== PLAYLIST MODULE ====================
 const MUSIC_TABLE = "music_items";
 const MUSIC_BUCKET = "gallery";
@@ -338,7 +387,7 @@ function normalizeMusicRow(row) {
 }
 
 async function fetchMusicItems() {
-    const client = getSupabaseClient();
+    const client = await getSupabaseClientAsync();
     if (!client) {
         console.error("Klien Supabase belum siap untuk modul musik.");
         return musicCache;
@@ -360,7 +409,11 @@ async function fetchMusicItems() {
 }
 
 async function uploadAudioFile(file) {
-    const client = getSupabaseClient();
+    const client = await getSupabaseClientAsync();
+    if (!client) {
+        throw new Error("Klien Supabase belum siap.");
+    }
+
     const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
     const filePath = `music/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "mp3"}`;
 
@@ -432,7 +485,7 @@ async function renderPlaylist() {
 }
 
 async function toggleFavoriteSong(id) {
-    const client = getSupabaseClient();
+    const client = await getSupabaseClientAsync();
     if (!client) return;
 
     const current = musicCache.find((song) => String(song.id) === String(id));
@@ -456,7 +509,7 @@ async function toggleFavoriteSong(id) {
 }
 
 async function deleteSong(id) {
-    const client = getSupabaseClient();
+    const client = await getSupabaseClientAsync();
     if (!client) return;
 
     const numericId = /^\d+$/.test(String(id)) ? Number(id) : id;
@@ -476,7 +529,8 @@ async function deleteSong(id) {
     showPlaylistStatus("Lagu dihapus dari playlist.", "#9e6e82");
 }
 
-if (addSongForm) {
+if (addSongForm && !addSongForm.dataset.bound) {
+    addSongForm.dataset.bound = "true";
     addSongForm.addEventListener("submit", async function (e) {
         e.preventDefault();
 
@@ -490,7 +544,7 @@ if (addSongForm) {
             return;
         }
 
-        const client = getSupabaseClient();
+        const client = await getSupabaseClientAsync();
         if (!client) {
             showPlaylistStatus("Koneksi Supabase belum siap.", "#d65b7b");
             return;
@@ -503,6 +557,7 @@ if (addSongForm) {
                 return;
             }
             try {
+                showPlaylistStatus("Mengupload file audio...", "#9e6e82");
                 uploadedAudioUrl = await uploadAudioFile(audioFile);
             } catch (err) {
                 console.error("Gagal upload file audio:", err);
@@ -534,9 +589,10 @@ if (addSongForm) {
     });
 }
 
-if (resetPlaylistBtn) {
+if (resetPlaylistBtn && !resetPlaylistBtn.dataset.bound) {
+    resetPlaylistBtn.dataset.bound = "true";
     resetPlaylistBtn.addEventListener("click", async function () {
-        const client = getSupabaseClient();
+        const client = await getSupabaseClientAsync();
         if (!client) return;
 
         const { error } = await client
@@ -558,6 +614,8 @@ if (resetPlaylistBtn) {
 if (playlistGrid || addSongForm) {
     renderPlaylist();
 }
+
+
 // ==================== SETTINGS LOGIC ====================
 (function () {
     const SETTINGS_KEY = "ourLittleWorld_settings_v1";
