@@ -261,8 +261,8 @@ div.textContent = str == null ? "" : String(str);
 return div.innerHTML;
 }
 
-var SUPABASE_URL = "ISI_URL_SUPABASE_KAMU";
-var SUPABASE_ANON_KEY = "ISI_ANON_KEY_SUPABASE_KAMU";
+var SUPABASE_URL = "https://icsnxtsacsbdmhkwlqji.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljc254dHNhY3NiZG1oa3dscWppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDU4NjYsImV4cCI6MjExMTYyMTg2Nn0.gngym9hXXDdygQa62yg1tEG3fXAcVn2S6SMZjQpZh-I";
 
 function getSupabaseClientSafe() {
     if (typeof window.supabaseClient !== "undefined" && window.supabaseClient && typeof window.supabaseClient.from === "function") {
