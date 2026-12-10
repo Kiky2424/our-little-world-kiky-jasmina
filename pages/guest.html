@@ -42,14 +42,14 @@
         opacity: 0;
     }
     15% {
-        opacity: 0.72;
+        opacity: 0.78;
     }
     50% {
         transform: translate3d(28px, 48vh, 0) rotate(145deg);
-        opacity: 0.65;
+        opacity: 0.7;
     }
     85% {
-        opacity: 0.55;
+        opacity: 0.6;
     }
     100% {
         transform: translate3d(-18px, 105vh, 0) rotate(290deg);
@@ -76,7 +76,7 @@ body {
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
 }
 
 .guest-petal-layer::before,
@@ -84,30 +84,31 @@ body {
     content: "✿";
     position: absolute;
     top: -60px;
-    font-size: 20px;
-    color: rgba(244, 154, 188, 0.55);
-    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85);
-    animation: guestPetalDrift 13s linear infinite;
+    font-size: 26px;
+    line-height: 1;
+    color: rgba(235, 118, 165, 0.72);
+    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);
+    animation: guestPetalDrift 12s linear infinite;
 }
 
 .guest-petal-layer::before {
     left: 14%;
-    animation-duration: 12s;
-    animation-delay: 0s;
+    animation-duration: 11s;
+    animation-delay: -2s;
 }
 
 .guest-petal-layer::after {
     content: "❀";
     left: 78%;
-    font-size: 22px;
-    color: rgba(214, 178, 250, 0.52);
-    animation-duration: 15s;
-    animation-delay: -5s;
+    font-size: 28px;
+    color: rgba(186, 138, 240, 0.68);
+    animation-duration: 14s;
+    animation-delay: -6s;
 }
 
 .guest-shell {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     width: 100%;
     max-width: 1100px;
     margin: 0 auto;
