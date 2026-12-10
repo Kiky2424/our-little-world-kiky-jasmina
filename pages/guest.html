@@ -5,244 +5,412 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Our Little World — Mode Tamu</title>
 <style>
-- {
-box-sizing: border-box;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+@keyframes guestFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes guestFloatSoft {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes guestSheenSweep {
+    0% {
+        transform: translateX(-140%) skewX(-18deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.45;
+    }
+    60% {
+        opacity: 0.15;
+    }
+    100% {
+        transform: translateX(220%) skewX(-18deg);
+        opacity: 0;
+    }
 }
 
 body {
-margin: 0;
-min-height: 100vh;
-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-background: linear-gradient(135deg, #fff6fa 0%, #fceef5 50%, #f6effc 100%);
-color: #5e3647;
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+        radial-gradient(circle at 10% 12%, rgba(255, 196, 224, 0.65) 0%, rgba(255, 196, 224, 0) 36%),
+        radial-gradient(circle at 90% 16%, rgba(212, 188, 255, 0.58) 0%, rgba(212, 188, 255, 0) 38%),
+        radial-gradient(circle at 80% 85%, rgba(255, 214, 196, 0.55) 0%, rgba(255, 214, 196, 0) 40%),
+        linear-gradient(135deg, #fff7fb 0%, #fceef5 52%, #f6effc 100%);
+    background-attachment: fixed;
+    color: #5e3647;
+    -webkit-font-smoothing: antialiased;
 }
 
 .guest-shell {
-width: 100%;
-max-width: 1080px;
-margin: 0 auto;
-padding: 20px 16px 48px;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 22px 18px 56px;
 }
 
 .glass-panel {
-background: rgba(255, 255, 255, 0.72);
-backdrop-filter: blur(16px);
--webkit-backdrop-filter: blur(16px);
-border: 1px solid rgba(255, 255, 255, 0.9);
-box-shadow: 0 10px 28px rgba(214, 130, 165, 0.12);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 248, 252, 0.52) 55%,
+        rgba(250, 243, 255, 0.64) 100%
+    );
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+        0 12px 30px rgba(206, 122, 162, 0.13),
+        inset 0 1px 1px rgba(255, 255, 255, 0.92);
+    animation: guestFadeUp 0.45s ease both;
+}
+
+.glass-panel > * {
+    position: relative;
+    z-index: 1;
 }
 
 .guest-banner {
-border-radius: 18px;
-padding: 12px 18px;
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 12px;
-margin-bottom: 12px;
-font-size: 13.5px;
+    border-radius: 20px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
 }
 
 .guest-exit-btn {
-border: none;
-background: #f59bb8;
-color: #ffffff;
-padding: 7px 14px;
-border-radius: 999px;
-font-size: 12.5px;
-font-weight: 600;
-cursor: pointer;
-white-space: nowrap;
-flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    background: linear-gradient(135deg, #f7a4c0 0%, #eb7fa4 100%);
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(235, 127, 164, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .guest-exit-btn:hover {
-background: #eb84a6;
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+    box-shadow: 0 9px 18px rgba(235, 127, 164, 0.36);
+}
+
+.guest-exit-btn:active {
+    transform: translateY(0);
 }
 
 .guest-nav {
-border-radius: 22px;
-padding: 14px 18px;
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-justify-content: space-between;
-gap: 12px;
-margin-bottom: 14px;
+    border-radius: 24px;
+    padding: 15px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+    animation-delay: 0.06s;
 }
 
 .guest-brand-title {
-font-weight: 700;
-font-size: 16px;
-color: #5e3647;
+    font-weight: 700;
+    font-size: 16.5px;
+    letter-spacing: -0.01em;
+    color: #5e3647;
 }
 
 .guest-brand-sub {
-font-size: 12px;
-color: #9e6e82;
-margin-top: 2px;
+    font-size: 12px;
+    color: #9e6e82;
+    margin-top: 2px;
 }
 
 .guest-tabs {
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
 }
 
 .guest-tab {
-border: 1px solid rgba(223, 154, 182, 0.35);
-background: rgba(255, 255, 255, 0.72);
-color: #6f4658;
-padding: 8px 14px;
-border-radius: 999px;
-font-size: 12.5px;
-font-weight: 600;
-cursor: pointer;
-transition: all 0.15s ease;
+    border: 1px solid rgba(223, 154, 182, 0.38);
+    background: rgba(255, 255, 255, 0.68);
+    color: #6f4658;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.guest-tab:hover,
+.guest-tab:hover {
+    transform: translateY(-1.5px);
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(235, 127, 164, 0.55);
+}
+
 .guest-tab.is-active {
-background: #f6b8d0;
-color: #ffffff;
-border-color: #f6b8d0;
+    background: linear-gradient(135deg, #f8b4cc 0%, #ef8cb0 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 15px rgba(235, 127, 164, 0.3);
 }
 
 .guest-readonly-pill {
-padding: 7px 13px;
-border-radius: 999px;
-font-size: 11.5px;
-font-weight: 600;
-background: rgba(246, 232, 242, 0.92);
-color: #8f6275;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: rgba(246, 232, 242, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    color: #8f6275;
 }
 
 .guest-hero {
-border-radius: 22px;
-padding: 22px 18px;
-text-align: center;
-margin-bottom: 18px;
+    border-radius: 24px;
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    animation: guestFadeUp 0.5s ease 0.1s both, guestFloatSoft 6s ease-in-out 1s infinite;
 }
 
 .guest-hero-title {
-margin: 0 0 6px;
-font-size: 20px;
-color: #5e3647;
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #5e3647;
 }
 
 .guest-hero-desc {
-margin: 0;
-font-size: 13.5px;
-color: #8f6275;
+    margin: 0 auto;
+    max-width: 620px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #8f6275;
 }
 
 .guest-grid {
-display: grid;
-grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 18px;
+    align-items: start;
 }
 
 .guest-list {
-display: flex;
-flex-direction: column;
-gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
 }
 
 .guest-card {
-border-radius: 20px;
-padding: 14px;
-overflow: hidden;
-}
-
-.guest-photo {
-width: 100%;
-height: 175px;
-object-fit: cover;
-border-radius: 14px;
-margin-bottom: 10px;
-display: block;
-background: rgba(255, 224, 236, 0.5);
-}
-
-.guest-card-title {
-margin: 0 0 4px;
-font-size: 14.5px;
-font-weight: 700;
-color: #5e3647;
-}
-
-.guest-card-meta {
-font-size: 12px;
-color: #9e6e82;
-margin-bottom: 6px;
-}
-
-.guest-card-note {
-margin: 0;
-font-size: 13px;
-line-height: 1.45;
-color: #6f4658;
-}
-
-.guest-empty {
-border-radius: 20px;
-padding: 28px 18px;
-text-align: center;
-color: #8f6275;
-font-size: 13.5px;
-}
-
-@media (max-width: 600px) {
-.guest-banner {
-flex-direction: column;
-align-items: flex-start;
-}
-}
-    /* Efek gelembung kaca khusus halaman tamu */
-.glass-panel,
-.guest-card,
-.guest-tabs {
     position: relative;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.34) !important;
-    backdrop-filter: blur(18px) saturate(155%);
-    -webkit-backdrop-filter: blur(18px) saturate(155%);
-    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 22px;
+    padding: 14px;
+    background: linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 246, 250, 0.56) 60%,
+        rgba(249, 241, 255, 0.68) 100%
+    );
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
     box-shadow:
-        0 12px 32px rgba(214, 130, 175, 0.14),
-        inset 0 2px 3px rgba(255, 255, 255, 0.85),
-        inset 0 -8px 18px rgba(255, 255, 255, 0.25) !important;
+        0 10px 26px rgba(206, 122, 162, 0.13),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    animation: guestFadeUp 0.45s ease both;
 }
 
-.glass-panel::before,
-.guest-card::before {
+.guest-card::after {
     content: "";
     position: absolute;
-    top: -35%;
-    left: -20%;
-    width: 75%;
-    height: 75%;
-    border-radius: 50%;
-    background: radial-gradient(
-        circle at 35% 35%,
-        rgba(255, 255, 255, 0.78) 0%,
-        rgba(255, 255, 255, 0.24) 45%,
-        rgba(255, 255, 255, 0) 72%
+    top: 0;
+    left: 0;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        rgba(255, 255, 255, 0) 100%
     );
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
     pointer-events: none;
 }
 
-.guest-card {
-    transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+.guest-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255, 255, 255, 1);
+    box-shadow:
+        0 18px 36px rgba(206, 122, 162, 0.2),
+        inset 0 1px 2px rgba(255, 255, 255, 1);
 }
 
-.guest-card:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow:
-        0 18px 36px rgba(214, 130, 175, 0.22),
-        inset 0 2px 4px rgba(255, 255, 255, 0.95),
-        inset 0 -10px 20px rgba(255, 255, 255, 0.32) !important;
+.guest-card:hover::after {
+    animation: guestSheenSweep 0.85s ease;
+}
+
+.guest-photo {
+    width: 100%;
+    height: 185px;
+    object-fit: cover;
+    border-radius: 15px;
+    margin-bottom: 11px;
+    display: block;
+    background: rgba(255, 224, 236, 0.45);
+    transition: transform 0.35s ease;
+}
+
+.guest-card:hover .guest-photo {
+    transform: scale(1.025);
+}
+
+.guest-card-title {
+    margin: 0 0 4px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #5e3647;
+    word-break: break-word;
+}
+
+.guest-card-meta {
+    font-size: 12px;
+    color: #9e6e82;
+    margin-bottom: 6px;
+}
+
+.guest-card-note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #6f4658;
+    word-break: break-word;
+}
+
+.guest-empty {
+    border-radius: 22px;
+    padding: 32px 20px;
+    text-align: center;
+    color: #8f6275;
+    font-size: 13.5px;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 720px) {
+    .guest-shell {
+        padding: 14px 12px 44px;
+    }
+
+    .guest-nav {
+        padding: 14px 15px;
+        border-radius: 20px;
+    }
+
+    .guest-tabs {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+    }
+
+    .guest-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .guest-tab {
+        flex-shrink: 0;
+    }
+
+    .guest-hero {
+        padding: 18px 14px;
+        border-radius: 20px;
+        margin-bottom: 16px;
+        animation: guestFadeUp 0.45s ease 0.08s both;
+    }
+
+    .guest-hero-title {
+        font-size: 18px;
+    }
+
+    .guest-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .guest-card {
+        padding: 11px;
+        border-radius: 18px;
+    }
+
+    .guest-photo {
+        height: 135px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+    }
+
+    .guest-card-title {
+        font-size: 13.5px;
+    }
+
+    .guest-card-note {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .guest-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        border-radius: 18px;
+    }
+
+    .guest-exit-btn {
+        align-self: flex-end;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }
 </style>
 </head>
