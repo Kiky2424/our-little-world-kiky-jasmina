@@ -261,10 +261,25 @@ div.textContent = str == null ? "" : String(str);
 return div.innerHTML;
 }
 
+var SUPABASE_URL = "ISI_URL_SUPABASE_KAMU";
+var SUPABASE_ANON_KEY = "ISI_ANON_KEY_SUPABASE_KAMU";
+
 function getSupabaseClientSafe() {
-if (typeof window.supabaseClient !== "undefined" && window.supabaseClient) return window.supabaseClient;
-if (typeof supabase !== "undefined" && supabase && typeof supabase.from === "function") return supabase;
-return null;
+    if (typeof window.supabaseClient !== "undefined" && window.supabaseClient && typeof window.supabaseClient.from === "function") {
+        return window.supabaseClient;
+    }
+    if (typeof window.__guestSupabase === "undefined" && typeof window.supabase !== "undefined" && typeof window.supabase.createClient === "function") {
+        if (SUPABASE_URL.indexOf("http") === 0 && SUPABASE_ANON_KEY.length > 20) {
+            window.__guestSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+    }
+    if (typeof window.__guestSupabase !== "undefined" && window.__guestSupabase) {
+        return window.__guestSupabase;
+    }
+    if (typeof supabase !== "undefined" && supabase && typeof supabase.from === "function") {
+        return supabase;
+    }
+    return null;
 }
 
 async function fetchGuestRows(tables) {
