@@ -1,0 +1,13 @@
+{
+  "background_color": "#fff5f8",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "My World",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "My World",
+  "start_url": "/",
+  "theme_color": "#f9a8d4",
+  "description": "Ruang pribadi untuk galeri, playlist, cerita, dan kenangan.",
+  "lang": "id"
+}
