@@ -1508,14 +1508,17 @@ function initTimelineModule() {
             }
 
 if (editingTimelineId !== null) {
-                const existingItem = timelineCache.find((x) => String(x.id) === String(editingTimelineId));
-                const numericEditId = /^\d+$/.test(String(editingTimelineId)) ? Number(editingTimelineId) : editingTimelineId;
+                const targetEditId = editingTimelineId;
+                const existingItem = timelineCache.find((x) => String(x.id) === String(targetEditId));
+                const numericEditId = /^\d+$/.test(String(targetEditId)) ? Number(targetEditId) : targetEditId;
+                const finalPhotoUrl = photoUrl || (existingItem ? existingItem.photoSrc : "");
+
                 const updatePayload = {
                     title: placeVal,
                     place: placeVal,
                     event_date: dateVal,
                     category: categoryVal,
-                    photo_url: photoUrl || (existingItem ? existingItem.photoSrc : "")
+                    photo_url: finalPhotoUrl
                 };
 
                 const { error: updateError } = await client
