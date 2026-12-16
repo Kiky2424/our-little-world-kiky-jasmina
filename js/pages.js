@@ -1159,6 +1159,16 @@ function normalizeTimelineRow(row) {
     };
 }
 
+function getTimelineTimestamp(dateStr) {
+    if (!dateStr) return Number.MAX_SAFE_INTEGER;
+    const parts = String(dateStr).split("-");
+    if (parts.length === 3) {
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (!Number.isNaN(dt.getTime())) return dt.getTime();
+    }
+    const fallback = new Date(dateStr).getTime();
+    return Number.isNaN(fallback) ? Number.MAX_SAFE_INTEGER : fallback;
+}
 async function fetchTimelineItems() {
     const client = await getSupabaseClientAsync();
     if (!client) {
@@ -1176,7 +1186,11 @@ async function fetchTimelineItems() {
         return timelineCache;
     }
 
-    timelineCache = (data || []).map(normalizeTimelineRow);
+    timelineCache = (data || []).map(normalizeTimelineRow).sort((a, b) => {
+        const diff = getTimelineTimestamp(a.date) - getTimelineTimestamp(b.date);
+        if (diff !== 0) return diff;
+        return Number(a.id || 0) - Number(b.id || 0);
+    });
     return timelineCache;
 }
 
@@ -1269,6 +1283,63 @@ async function deleteTimelineItem(id) {
     }
 }
 
+var editingTimelineId = null;
+
+function startEditTimelineItem(id) {
+    const found = timelineCache.find((item) => String(item.id) === String(id));
+    if (!found) return;
+
+    const form = document.getElementById("addTimelineForm");
+    const placeInput = document.getElementById("placeName");
+    const dateInput = document.getElementById("placeDate");
+    const categoryInput = document.getElementById("placeCategory");
+    const msgEl = document.getElementById("timelineMsg");
+    const catButtons = document.querySelectorAll("#categoryPicker .cat-btn");
+
+    editingTimelineId = found.id;
+
+    if (placeInput) placeInput.value = found.place || "";
+    if (dateInput) dateInput.value = found.date || "";
+    if (categoryInput) categoryInput.value = found.category || "coffee";
+
+    catButtons.forEach((b) => {
+        b.classList.toggle("active", b.dataset.category === (found.category || "coffee"));
+    });
+
+    if (form) {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            if (!submitBtn.dataset.origText) submitBtn.dataset.origText = submitBtn.textContent;
+            submitBtn.textContent = "Simpan Perubahan";
+        }
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    if (msgEl) {
+        msgEl.textContent = "Mode Edit aktif — ubah nama, tanggal, kategori, atau foto lalu klik Simpan Perubahan.";
+        msgEl.style.color = "#9e6e82";
+    }
+}
+
+function cancelEditTimelineItem() {
+    editingTimelineId = null;
+    const form = document.getElementById("addTimelineForm");
+    const categoryInput = document.getElementById("placeCategory");
+    const dateInput = document.getElementById("placeDate");
+    const catButtons = document.querySelectorAll("#categoryPicker .cat-btn");
+
+    if (form) {
+        form.reset();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn && submitBtn.dataset.origText) {
+            submitBtn.textContent = submitBtn.dataset.origText;
+        }
+    }
+    if (categoryInput) categoryInput.value = "coffee";
+    catButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "coffee"));
+    if (dateInput) dateInput.value = new Date().toISOString().split("T")[0];
+}
+
 async function renderTimeline() {
     const listEl = document.getElementById("timelineList");
     if (!listEl) return;
@@ -1311,6 +1382,7 @@ async function renderTimeline() {
                 </div>
 
                 <div class="form-actions">
+                    <button type="button" class="btn-edit" onclick="startEditTimelineItem('${escapeTimelineHtml(String(item.id))}')">Edit</button>
                     <button type="button" class="btn-delete" onclick="deleteTimelineItem('${escapeTimelineHtml(String(item.id))}')">Hapus</button>
                 </div>
             </article>
@@ -1435,6 +1507,41 @@ function initTimelineModule() {
                 }
             }
 
+if (editingTimelineId !== null) {
+                const existingItem = timelineCache.find((x) => String(x.id) === String(editingTimelineId));
+                const numericEditId = /^\d+$/.test(String(editingTimelineId)) ? Number(editingTimelineId) : editingTimelineId;
+                const updatePayload = {
+                    title: placeVal,
+                    place: placeVal,
+                    event_date: dateVal,
+                    category: categoryVal,
+                    photo_url: photoUrl || (existingItem ? existingItem.photoSrc : "")
+                };
+
+                const { error: updateError } = await client
+                    .from(TIMELINE_TABLE)
+                    .update(updatePayload)
+                    .eq("id", numericEditId);
+
+                if (updateError) {
+                    console.error("Gagal update item timeline:", updateError);
+                    if (msgEl) {
+                        msgEl.textContent = "Gagal update: " + (updateError.message || "cek policy update di Supabase");
+                        msgEl.style.color = "#d65b7b";
+                    }
+                    return;
+                }
+
+                await renderTimeline();
+                cancelEditTimelineItem();
+
+                if (msgEl) {
+                    msgEl.textContent = "Perubahan timeline berhasil disimpan & diurutkan ♡";
+                    msgEl.style.color = "#2b9348";
+                }
+                return;
+            }
+            
             const payload = {
                 title: placeVal,
                 place: placeVal,
