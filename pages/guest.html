@@ -577,19 +577,49 @@ function getSupabaseClientSafe() {
     return null;
 }
 
-async function fetchGuestRows(tables) {
+async function fetchGuestRows(tables, orderColumn) {
 var client = getSupabaseClientSafe();
 if (!client) return null;
 
 for (var i = 0; i < tables.length; i++) {
 try {
-var res = await client.from(tables[i]).select("*");
+var query = client.from(tables[i]).select("*");
+if (orderColumn) {
+query = query.order(orderColumn, { ascending: true });
+}
+var res = await query;
 if (!res.error && Array.isArray(res.data)) {
 return res.data;
 }
 } catch (err) {}
 }
 return null;
+}
+
+function getGuestDateTimestamp(dateStr) {
+if (!dateStr) return Number.MAX_SAFE_INTEGER;
+var parts = String(dateStr).split("-");
+if (parts.length === 3) {
+var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+if (!Number.isNaN(dt.getTime())) return dt.getTime();
+}
+var fallback = new Date(dateStr).getTime();
+return Number.isNaN(fallback) ? Number.MAX_SAFE_INTEGER : fallback;
+}
+
+function formatGuestDate(dateStr) {
+if (!dateStr) return "";
+var parts = String(dateStr).split("-");
+if (parts.length !== 3) return dateStr;
+var months = [
+"Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+"Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+];
+var year = parts[0];
+var month = months[parseInt(parts[1], 10) - 1] || parts[1];
+var day = parseInt(parts[2], 10);
+if (Number.isNaN(day)) return dateStr;
+return day + " " + month + " " + year;
 }
 
 function renderEmptyState(msg) {
@@ -630,27 +660,54 @@ return;
 }
 
 if (tab === "timeline") {
-var events = await fetchGuestRows(["timeline_items", "timeline"]);
+var events = await fetchGuestRows(["timeline_items", "timeline"], "event_date");
 if (!events || events.length === 0) {
 area.innerHTML = renderEmptyState("Belum ada cerita timeline yang tampil di mode tamu.");
 return;
 }
-var tHtml = "<div class='guest-list'>";
-events.forEach(function (ev) {
-var title = ev.title || ev.event_title || "Momen Kita";
-var dateTxt = ev.date || ev.event_date || ev.created_at || "";
+
+var sortedEvents = events.slice().sort(function (a, b) {
+var dA = a.event_date || a.date || a.created_at || "";
+var dB = b.event_date || b.date || b.created_at || "";
+var diff = getGuestDateTimestamp(dA) - getGuestDateTimestamp(dB);
+if (diff !== 0) return diff;
+return Number(a.id || 0) - Number(b.id || 0);
+});
+
+var guestCatLabels = {
+coffee: "☕ Coffee",
+resto: "🍽️ Restoran / Makan",
+wisata: "🌿 Wisata"
+};
+
+var tHtml = "<div class='guest-grid'>";
+sortedEvents.forEach(function (ev, idx) {
+var title = ev.place || ev.title || ev.event_title || "Momen Kita";
+var rawDate = ev.event_date || ev.date || ev.created_at || "";
+var dateTxt = formatGuestDate(rawDate);
+var catLabel = guestCatLabels[ev.category] || ev.category || "";
+var metaLine = ["#" + (idx + 1), dateTxt, catLabel].filter(Boolean).join(" • ");
+var imgUrl = ev.photo_url || ev.photoSrc || ev.photo || "";
 var desc = ev.description || ev.story || ev.note || "";
+
 tHtml += "<article class='glass-panel guest-card'>";
-tHtml += "<div class='guest-card-meta'>" + escapeText(dateTxt) + "</div>";
+if (imgUrl) {
+tHtml += "<img class='guest-photo' src='" + escapeText(imgUrl) + "' alt='" + escapeText(title) + "'>";
+}
 tHtml += "<h3 class='guest-card-title'>" + escapeText(title) + "</h3>";
-if (desc) tHtml += "<p class='guest-card-note'>" + escapeText(desc) + "</p>";
+if (metaLine) {
+tHtml += "<div class='guest-card-meta'>" + escapeText(metaLine) + "</div>";
+}
+if (desc) {
+tHtml += "<p class='guest-card-note'>" + escapeText(desc) + "</p>";
+}
 tHtml += "</article>";
 });
 tHtml += "</div>";
 area.innerHTML = tHtml;
 return;
 }
-
+    
 if (tab === "playlist") {
 var songs = await fetchGuestRows(["music_items", "playlist_items", "playlist"]);
 if (!songs || songs.length === 0) {
