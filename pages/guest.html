@@ -231,16 +231,6 @@ body {
     box-shadow: 0 6px 15px rgba(235, 127, 164, 0.3);
 }
 
-.guest-readonly-pill {
-    padding: 7px 13px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 600;
-    background: rgba(246, 232, 242, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    color: #8f6275;
-}
-
 .guest-hero {
     border-radius: 24px;
     padding: 24px 20px;
@@ -328,6 +318,7 @@ body {
         inset 0 1px 1px rgba(255, 255, 255, 0.95);
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
     animation: guestFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    min-width: 0;
 }
 
 .guest-card::after {
@@ -368,6 +359,7 @@ body {
     margin-bottom: 11px;
     display: block;
     background: rgba(255, 224, 236, 0.45);
+    cursor: zoom-in;
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -409,6 +401,83 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.85);
 }
 
+/* Lightbox / Modal Foto Full */
+.guest-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(54, 24, 38, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.guest-lightbox.is-open {
+    display: flex;
+}
+
+.guest-lightbox-card {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    padding: 16px;
+    border-radius: 24px;
+    text-align: center;
+    background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 244, 249, 0.92) 100%
+    );
+    border: 1.5px solid rgba(255, 255, 255, 0.98);
+    box-shadow: 0 22px 48px rgba(74, 30, 50, 0.28);
+}
+
+.guest-lightbox-card img {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 16px;
+    background: rgba(255, 242, 248, 0.7);
+    margin-bottom: 12px;
+    display: block;
+}
+
+.guest-lightbox-title {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #5e3647;
+}
+
+.guest-lightbox-meta {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    color: #9e6e82;
+}
+
+.guest-lightbox-note {
+    margin: 0;
+    font-size: 13px;
+    color: #6f4658;
+}
+
+.guest-lightbox-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(235, 127, 164, 0.35);
+    background: rgba(255, 255, 255, 0.95);
+    color: #c95d84;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 @media (max-width: 720px) {
     .guest-shell {
         padding: 14px 12px 44px;
@@ -447,27 +516,33 @@ body {
     }
 
     .guest-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
     }
 
     .guest-card {
-        padding: 11px;
-        border-radius: 18px;
+        padding: 7px;
+        border-radius: 14px;
     }
 
     .guest-photo {
-        height: 135px;
-        border-radius: 12px;
-        margin-bottom: 8px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        border-radius: 10px;
+        margin-bottom: 6px;
     }
 
     .guest-card-title {
-        font-size: 13.5px;
+        font-size: 11px;
+    }
+
+    .guest-card-meta {
+        font-size: 9.5px;
+        margin-bottom: 3px;
     }
 
     .guest-card-note {
-        font-size: 12px;
+        font-size: 10px;
     }
 }
 
@@ -497,6 +572,7 @@ body {
 </style>
 </head>
 <body>
+<div class="guest-petal-layer"></div>
 <div class="guest-shell">
 <div class="glass-panel guest-banner">
 <div>👀 <strong>Mode Tamu:</strong> Hanya bisa melihat kenangan</div>
@@ -523,6 +599,17 @@ body {
 
 <div id="guestContentArea"></div>
 </div>
+
+<div id="guestLightbox" class="guest-lightbox" onclick="closeGuestLightbox(event)">
+<div class="guest-lightbox-card" onclick="event.stopPropagation()">
+<button type="button" class="guest-lightbox-close" onclick="closeGuestLightbox()">✕</button>
+<img id="guestLightboxImg" src="" alt="">
+<h3 id="guestLightboxTitle" class="guest-lightbox-title"></h3>
+<div id="guestLightboxMeta" class="guest-lightbox-meta"></div>
+<p id="guestLightboxNote" class="guest-lightbox-note"></p>
+</div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function () {
@@ -597,7 +684,7 @@ return null;
 
 function getGuestDateTimestamp(dateStr) {
 if (!dateStr) return Number.MAX_SAFE_INTEGER;
-var parts = String(dateStr).split("-");
+var parts = String(dateStr).slice(0, 10).split("-");
 if (parts.length === 3) {
 var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
 if (!Number.isNaN(dt.getTime())) return dt.getTime();
@@ -608,22 +695,60 @@ return Number.isNaN(fallback) ? Number.MAX_SAFE_INTEGER : fallback;
 
 function formatGuestDate(dateStr) {
 if (!dateStr) return "";
-var parts = String(dateStr).split("-");
-if (parts.length !== 3) return dateStr;
+var str = String(dateStr);
+var parts = str.slice(0, 10).split("-");
 var months = [
 "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
 "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
 ];
+if (parts.length === 3 && !Number.isNaN(Number(parts[0]))) {
 var year = parts[0];
 var month = months[parseInt(parts[1], 10) - 1] || parts[1];
 var day = parseInt(parts[2], 10);
-if (Number.isNaN(day)) return dateStr;
-return day + " " + month + " " + year;
+if (!Number.isNaN(day)) return day + " " + month + " " + year;
+}
+var dt = new Date(str);
+if (!Number.isNaN(dt.getTime())) {
+return dt.getDate() + " " + months[dt.getMonth()] + " " + dt.getFullYear();
+}
+return str;
 }
 
 function renderEmptyState(msg) {
 return "<div class='glass-panel guest-empty'>" + escapeText(msg) + "</div>";
 }
+
+window.__guestLightboxItems = [];
+
+window.openGuestLightbox = function (index) {
+var list = window.__guestLightboxItems || [];
+var item = list[index];
+if (!item) return;
+
+var modal = document.getElementById("guestLightbox");
+var imgEl = document.getElementById("guestLightboxImg");
+var titleEl = document.getElementById("guestLightboxTitle");
+var metaEl = document.getElementById("guestLightboxMeta");
+var noteEl = document.getElementById("guestLightboxNote");
+if (!modal || !imgEl) return;
+
+imgEl.src = item.imgUrl || "";
+imgEl.alt = item.title || "Foto Kenangan";
+titleEl.textContent = item.title || "";
+metaEl.textContent = item.meta || "";
+noteEl.textContent = item.note || "";
+modal.classList.add("is-open");
+};
+
+window.closeGuestLightbox = function (event) {
+if (event && event.target && event.target.id !== "guestLightbox") return;
+var modal = document.getElementById("guestLightbox");
+if (modal) modal.classList.remove("is-open");
+};
+
+document.addEventListener("keydown", function (e) {
+if (e.key === "Escape") window.closeGuestLightbox();
+});
 
 async function renderGuestSection(tab) {
 var area = document.getElementById("guestContentArea");
@@ -636,23 +761,42 @@ if (!photos || photos.length === 0) {
 area.innerHTML = renderEmptyState("Belum ada foto galeri yang tampil di mode tamu.");
 return;
 }
+
+var lightboxData = [];
 var html = "<div class='guest-grid'>";
 photos.forEach(function (item) {
 var imgUrl = item.image_url || item.photo_url || item.url || "";
-var title = item.title || item.caption || "Kenangan";
-var dateTxt = item.date || item.created_at || "";
+var title = item.title || item.caption || "";
+var rawDate = item.date || item.photo_date || item.created_at || "";
+var dateTxt = formatGuestDate(rawDate);
 var catTxt = item.category || item.tag || "";
+var metaTxt = [dateTxt, catTxt].filter(Boolean).join(" • ");
+var note = item.description || item.note || "";
+var idx = lightboxData.length;
+
+lightboxData.push({
+imgUrl: imgUrl,
+title: title,
+meta: metaTxt,
+note: note
+});
+
 html += "<article class='glass-panel guest-card'>";
 if (imgUrl) {
-html += "<img class='guest-photo' src='" + escapeText(imgUrl) + "' alt='" + escapeText(title) + "'>";
+html += "<img class='guest-photo' src='" + escapeText(imgUrl) + "' alt='" + escapeText(title || "Kenangan") + "' onclick='openGuestLightbox(" + idx + ")'>";
 }
+if (title) {
 html += "<h3 class='guest-card-title'>" + escapeText(title) + "</h3>";
-html += "<div class='guest-card-meta'>" + escapeText([dateTxt, catTxt].filter(Boolean).join(" • ")) + "</div>";
-if (item.description || item.note) {
-html += "<p class='guest-card-note'>" + escapeText(item.description || item.note) + "</p>";
+}
+if (metaTxt) {
+html += "<div class='guest-card-meta'>" + escapeText(metaTxt) + "</div>";
+}
+if (note) {
+html += "<p class='guest-card-note'>" + escapeText(note) + "</p>";
 }
 html += "</article>";
 });
+window.__guestLightboxItems = lightboxData;
 html += "</div>";
 area.innerHTML = html;
 return;
@@ -679,6 +823,7 @@ resto: "🍽️ Restoran / Makan",
 wisata: "🌿 Wisata"
 };
 
+var lightboxData = [];
 var tHtml = "<div class='guest-grid'>";
 sortedEvents.forEach(function (ev, idx) {
 var title = ev.place || ev.title || ev.event_title || "Momen Kita";
@@ -688,10 +833,18 @@ var catLabel = guestCatLabels[ev.category] || ev.category || "";
 var metaLine = ["#" + (idx + 1), dateTxt, catLabel].filter(Boolean).join(" • ");
 var imgUrl = ev.photo_url || ev.photoSrc || ev.photo || "";
 var desc = ev.description || ev.story || ev.note || "";
+var lbIdx = lightboxData.length;
+
+lightboxData.push({
+imgUrl: imgUrl,
+title: title,
+meta: metaLine,
+note: desc
+});
 
 tHtml += "<article class='glass-panel guest-card'>";
 if (imgUrl) {
-tHtml += "<img class='guest-photo' src='" + escapeText(imgUrl) + "' alt='" + escapeText(title) + "'>";
+tHtml += "<img class='guest-photo' src='" + escapeText(imgUrl) + "' alt='" + escapeText(title) + "' onclick='openGuestLightbox(" + lbIdx + ")'>";
 }
 tHtml += "<h3 class='guest-card-title'>" + escapeText(title) + "</h3>";
 if (metaLine) {
@@ -702,11 +855,12 @@ tHtml += "<p class='guest-card-note'>" + escapeText(desc) + "</p>";
 }
 tHtml += "</article>";
 });
+window.__guestLightboxItems = lightboxData;
 tHtml += "</div>";
 area.innerHTML = tHtml;
 return;
 }
-    
+
 if (tab === "playlist") {
 var songs = await fetchGuestRows(["music_items", "playlist_items", "playlist"]);
 if (!songs || songs.length === 0) {
