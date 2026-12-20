@@ -377,8 +377,8 @@ select:focus {
 /* ==================== GALLERY ==================== */
 .polaroid-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* ganti 3 jadi 4 kalau mau 4 kolom di desktop */
+    gap: 16px;
 }
 
 .polaroid-card {
@@ -390,8 +390,8 @@ select:focus {
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1.5px solid rgba(255, 255, 255, 0.96);
-    border-radius: 24px;
-    padding: 13px 13px 16px;
+    border-radius: 20px;
+    padding: 10px 10px 12px;
     box-shadow:
         inset 0 2px 3px rgba(255, 255, 255, 0.95),
         0 12px 26px rgba(204, 126, 161, 0.16);
@@ -399,6 +399,7 @@ select:focus {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    min-width: 0;
 }
 
 .polaroid-card:hover {
@@ -410,12 +411,12 @@ select:focus {
 
 .polaroid-photo-wrap {
     width: 100%;
-    aspect-ratio: 4 / 4;
-    border-radius: 16px;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
     overflow: hidden;
     background: #fff5f8;
     cursor: pointer;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .polaroid-photo-wrap img {
@@ -437,11 +438,11 @@ select:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 8px;
-    padding-top: 8px;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 6px;
     border-top: 1px dashed rgba(196, 109, 145, 0.25);
 }
-
 .polaroid-date,
 .polaroid-tag {
     font-size: 12px;
@@ -536,6 +537,44 @@ select:focus {
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 4px 10px rgba(204, 126, 161, 0.2);
+}
+
+/* Responsif HP: tetap 3 kolom berjejer rapi */
+@media (max-width: 720px) {
+    .polaroid-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .polaroid-card {
+        padding: 7px;
+        border-radius: 14px;
+    }
+
+    .polaroid-photo-wrap {
+        border-radius: 10px;
+        margin-bottom: 6px;
+    }
+
+    .polaroid-caption {
+        font-size: 12px;
+    }
+
+    .polaroid-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .polaroid-date,
+    .polaroid-tag {
+        font-size: 10px;
+    }
+
+    .btn-delete {
+        padding: 3px 8px;
+        font-size: 10.5px;
+    }
 }
 
 /* ==================== PLAYLIST ==================== */
