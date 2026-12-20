@@ -389,6 +389,36 @@ body {
     word-break: break-word;
 }
 
+/* Audio Player Playlist */
+.guest-audio-wrap {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.guest-audio-player {
+    width: 100%;
+    height: 36px;
+    border-radius: 999px;
+    accent-color: #eb7fa4;
+}
+
+.guest-song-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #ffffff;
+    background: linear-gradient(135deg, #f7a4c0 0%, #eb7fa4 100%);
+    box-shadow: 0 4px 12px rgba(235, 127, 164, 0.25);
+}
+
 .guest-empty {
     border-radius: 22px;
     padding: 32px 20px;
@@ -872,14 +902,35 @@ songs.forEach(function (sg) {
 var songTitle = sg.title || sg.song_title || sg.name || "Judul Lagu";
 var artist = sg.artist || sg.singer || "";
 var note = sg.note || sg.mood || "";
+var rawUrl = (sg.audio_url || sg.song_url || sg.music_url || sg.file_url || sg.stream_url || sg.url || sg.src || "").trim();
+var isDirectAudio = /\.(mp3|wav|ogg|m4a|aac|webm)(\?|#|$)/i.test(rawUrl) || rawUrl.indexOf("supabase.co/storage/") !== -1;
+
 pHtml += "<article class='glass-panel guest-card'>";
 pHtml += "<h3 class='guest-card-title'>🎵 " + escapeText(songTitle) + "</h3>";
 if (artist) pHtml += "<div class='guest-card-meta'>" + escapeText(artist) + "</div>";
 if (note) pHtml += "<p class='guest-card-note'>" + escapeText(note) + "</p>";
+
+if (rawUrl) {
+pHtml += "<div class='guest-audio-wrap'>";
+if (isDirectAudio) {
+pHtml += "<audio class='guest-audio-player' controls preload='none' src='" + escapeText(rawUrl) + "'></audio>";
+}
+pHtml += "<a class='guest-song-link' href='" + escapeText(rawUrl) + "' target='_blank' rel='noopener noreferrer'>▶ Buka / Putar Lagu</a>";
+pHtml += "</div>";
+}
+
 pHtml += "</article>";
 });
 pHtml += "</div>";
 area.innerHTML = pHtml;
+
+area.querySelectorAll("audio").forEach(function (audioEl) {
+audioEl.addEventListener("play", function () {
+area.querySelectorAll("audio").forEach(function (other) {
+if (other !== audioEl) other.pause();
+});
+});
+});
 return;
 }
 
